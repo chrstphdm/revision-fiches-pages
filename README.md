@@ -22,3 +22,11 @@ Le manifeste vérifie que chaque fichier a été expressément approuvé et que 
 
 ## Thèmes et classes
 Une entrée du manifeste peut inclure `themes: [{id, title}]`. Le catalogue génère un lien `?theme=<id>` pour les exports qui reconnaissent ces valeurs. Les identifiants sont stables, uniques par activité et utilisent uniquement des lettres minuscules, chiffres et tirets. Les classes sont ordonnées de CP à Terminale; seuls les contenus effectivement présents figurent au catalogue.
+
+## Recette de la V2
+
+Le pilote Collection reste accessible par `essais/antiquite-collection.html`. Son entrée avec `distribution: "pilot"` permet de vérifier ses octets sans proposer deux fiches d’histoire au catalogue. Conserver cette URL et les quatre URL du catalogue pour les favoris existants.
+
+Après le contrôle du manifeste, lancer `python3 scripts/check-antiquite.py`, `python3 scripts/check-tables.py` puis `node scripts/check-parcours.cjs` avec Playwright 1.61.0 et Chromium. La variable CHROME permet de choisir le navigateur. Les parcours utilisent des profils temporaires. Vérifier également sur iPad la reprise, le zoom, le clavier et le changement d’orientation.
+
+En cas de régression après mise en ligne, rétablir par PR la révision précédant la publication, manifeste compris. Vérifier les liens et les empreintes après le redéploiement. Conserver les données du navigateur.

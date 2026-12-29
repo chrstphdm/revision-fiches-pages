@@ -28,7 +28,9 @@ TEST = r"""
 <script>
 try {
  const a=(condition,message)=>{if(!condition)throw Error(message)};
- const expected=STORAGE.endsWith('collection-pilot.v1')?32:39;
+ const pilot=__PILOT__;
+ a(STORAGE===(pilot?'revision-fiches.antiquite.collection-pilot.v1':'revision-fiches.antiquite.v1'),'Sauvegarde distincte');
+ const expected=pilot?32:39;
  const expectedPhotos=expected===32?19:25;
  const expectedPhotoQuestions=expected===32?26:33;
  const fit=()=>a(document.documentElement.scrollWidth<=innerWidth+1,'Débordement horizontal');
@@ -57,8 +59,8 @@ try {
  choose('La Gaule');click('#next');neutral();
  home();mode='exam';begin(['gaulois-1']);neutral();
  clean();fit();
- if(STORAGE.endsWith('collection-pilot.v1')){a(document.querySelectorAll('.theme-document').length===4,'4 photos des thèmes');a(getComputedStyle(document.querySelector('header')).backgroundColor==='rgb(40, 48, 68)','En-tête Collection');a(document.querySelector('.theme-credits'),'Crédits photos des thèmes')}
- a(document.querySelectorAll('.trail li').length===4,'Frise accueil');
+ if(pilot){a(document.querySelectorAll('.theme-document').length===4,'4 photos des thèmes');a(getComputedStyle(document.querySelector('header')).backgroundColor==='rgb(40, 48, 68)','En-tête Collection');a(document.querySelector('.theme-credits'),'Crédits photos des thèmes')}
+ a(document.querySelectorAll('.trail li').length===(pilot?0:4),'Frise accueil');
  click('#start');fit();testOrder();a(session.ids.length===expected,'Nombre de questions');
  const q0=BY.get(session.ids[0]);const prompt0=document.querySelector('#question').textContent;
  choose(q0.options.find(x=>x!==q0.answer));
@@ -103,7 +105,7 @@ try {
  const scoreSnapshot=JSON.stringify([session.results,state.stats]);click('#previous');fit();a(reviewing(),'Relecture depuis bilan');click('#next');a(screen==='summary','Retour bilan');a(JSON.stringify([session.results,state.stats])===scoreSnapshot,'Bilan inchangé');
  click('#home');size=5;mode='train';state.stats={'monuments-11':{due:0,errors:99,streak:0}};begin();testOrder();
  a(session.ids.includes('monuments-11'),'Priorité adaptative');
- home();mode='exam';size=5;mixed=false;render();a(!document.querySelector('.theme-document'),'Pas de photos de thèmes en évaluation');begin();testOrder();a(!document.querySelector('.trail').textContent.includes('3300'),'Dates masquées en examen');
+ home();mode='exam';size=5;mixed=false;render();a(!document.querySelector('.theme-document'),'Pas de photos de thèmes en évaluation');begin();testOrder();a(!document.querySelector('.trail'),'Frise masquée en examen');
  const saved=JSON.stringify(state.stats);
  for(let i=0;i<5;i++){
   const q=BY.get(session.ids[session.index]);choose(q.answer);
@@ -114,25 +116,29 @@ try {
  a(JSON.stringify(state.stats)===saved,'Évaluation indépendante');
  // L'évaluation complète doit accepter chaque bonne réponse exactement une fois,
  // sans qu'une sélection (modifiée ou non) soit prise pour une validation.
- clean();mode='exam';size='all';mixed=true;begin();fit();
- a(session.ids.length===expected,'Évaluation complète');
- for(let i=0;i<expected;i++){
-   const q=BY.get(session.ids[session.index]);
-   const originalIndex=session.index;
-   const wrong=q.options.find(x=>x!==q.answer);
-   selectAnswer(wrong);a(session.results.length===i,'Sélection provisoire non notée');
-   selectAnswer(q.answer);a(session.results.length===i,'Modification de la sélection non notée');
-   const validation=document.querySelector('#validate-answer');
-   a(validation&&!validation.disabled,'Validation explicite disponible');
-   validation.click();validation.click();
-   a(session.results.length===i+1&&session.index===originalIndex,'Un seul enregistrement malgré double validation');
-   a(session.results.at(-1).chosen===q.answer&&session.results.at(-1).correct,'Bonne réponse exacte enregistrée');
-   click('#next');fit();
+ for(const shuffle of [false,true]){
+   clean();mode='exam';size='all';mixed=shuffle;begin();fit();if(!shuffle)testOrder();
+   a(session.ids.length===expected,'Évaluation complète');
+   for(let i=0;i<expected;i++){
+     const q=BY.get(session.ids[session.index]);
+     a(!document.querySelector('.trail,.theme-document,.correction-grid'),'Examen sans indice');
+     a(!document.querySelector('.lesson-top').textContent.includes(q.topic),'Chapitre masqué');
+     const originalIndex=session.index;
+     const wrong=q.options.find(x=>x!==q.answer);
+     selectAnswer(wrong);a(session.results.length===i,'Sélection provisoire non notée');
+     selectAnswer(q.answer);a(session.results.length===i,'Modification de la sélection non notée');
+     const validation=document.querySelector('#validate-answer');
+     a(validation&&!validation.disabled,'Validation explicite disponible');
+     validation.click();validation.click();
+     a(session.results.length===i+1&&session.index===originalIndex,'Un seul enregistrement malgré double validation');
+     a(session.results.at(-1).chosen===q.answer&&session.results.at(-1).correct,'Bonne réponse exacte enregistrée');
+     click('#next');fit();
+   }
+   a(screen==='summary'&&document.querySelector('.stats').textContent.includes(expected+'/'+expected),'Score parfait en évaluation complète');
+   a(document.querySelectorAll('[data-result-status="correct"]').length===expected&&document.querySelectorAll('[data-result-status="incorrect"],[data-result-status="unanswered"]').length===0,'Toutes les bonnes réponses distinctes au bilan');
+   click('#home');click('#resume');a(document.querySelector('.stats').textContent.includes(expected+'/'+expected),'Dernier bilan disponible');
+   a(session.results.every(r=>r.chosen===BY.get(r.id).answer),'Toutes les réponses exactes traçables');
  }
- a(screen==='summary'&&document.querySelector('.stats').textContent.includes(expected+'/'+expected),'Score parfait en évaluation complète mélangée');
- a(document.querySelectorAll('[data-result-status="correct"]').length===expected&&document.querySelectorAll('[data-result-status="incorrect"],[data-result-status="unanswered"]').length===0,'Toutes les bonnes réponses distinctes au bilan');
- click('#home');click('#resume');a(document.querySelector('.stats').textContent.includes(expected+'/'+expected),'Dernier bilan disponible');
- a(session.results.every(r=>r.chosen===BY.get(r.id).answer),'Toutes les réponses exactes traçables');
  // Une non-réponse et une vraie erreur sont des catégories distinctes.
  clean();mode='exam';begin(['gaulois-1','gaulois-2','gaulois-3']);
  click('#skip');click('#next');choose(BY.get(session.ids[session.index]).options.find(v=>v!==BY.get(session.ids[session.index]).answer));click('#next');
@@ -146,6 +152,7 @@ try {
 } catch(e){document.documentElement.dataset.browserCheck='failed';document.body.append('TEST ERROR: '+e.message)}
 </script>
 """
+TEST = TEST.replace('__PILOT__', json.dumps(PAGE.parent.name == 'essais'))
 with tempfile.TemporaryDirectory() as d:
     p=Path(d)/'antiquite.html'
     html=PAGE.read_text()

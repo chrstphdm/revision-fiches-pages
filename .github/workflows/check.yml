@@ -15,15 +15,13 @@ jobs:
       - run: python3 scripts/check-antiquite.py
         env:
           SCREENSHOTS: review-images
-      - run: python3 scripts/check-antiquite.py
-        if: hashFiles('docs/essais/antiquite-collection.html') != ''
-        env:
-          ANTIQUITE_PAGE: essais/antiquite-collection.html
-          SCREENSHOTS: review-images-collection
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --prefix "$RUNNER_TEMP/recette" --ignore-scripts playwright@1.61.0
+      - run: CHROME="$(command -v google-chrome)" NODE_PATH="$RUNNER_TEMP/recette/node_modules" node scripts/check-parcours.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: apercus-antiquite
-          path: |
-            review-images/*.png
-            review-images-collection/*.png
+          path: review-images/*.png
           retention-days: 7

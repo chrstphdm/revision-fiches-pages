@@ -9,10 +9,10 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:17px;-webkit-text-size-adjust:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 main{max-width:1100px;margin:auto;padding:20px} header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px} h1{font-size:clamp(25px,4vw,36px);line-height:1.15;margin:0}h2{font-size:clamp(23px,3vw,30px);margin:0 0 12px;line-height:1.2}h3{font-size:20px;margin:0 0 9px}p{line-height:1.45;margin:8px 0}.muted{color:var(--muted);font-size:15px}
 button,input,select{font:inherit}button{border:1px solid #aebfc0;color:var(--ink);background:white;min-height:48px;border-radius:12px;padding:10px 15px;cursor:pointer;touch-action:manipulation;font-weight:650}button:hover{background:#edf5f2}button:active{transform:translateY(1px)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #d38c37;outline-offset:3px}button:disabled{opacity:.5;cursor:default;transform:none}.primary{background:var(--brand);border-color:var(--brand);color:white}.primary:hover{background:#104c59}.quiet{background:transparent}.wide{width:100%}.mode-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}.mode-nav button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:white}
-.card{background:var(--paper);border:1px solid #e3e7df;border-radius:var(--radius);padding:clamp(14px,2.4vw,24px);margin-bottom:14px;box-shadow:0 2px 6px #163c3910}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread{justify-content:space-between}.chips{display:grid;grid-template-columns:repeat(11, minmax(0,1fr));gap:7px;margin:12px 0}.chip{padding:9px 0;min-height:48px;font-size:19px}.chip[aria-pressed=true]::after{content:"";display:inline-block;width:5px;height:5px;background:#aee3cc;border-radius:50%;margin:0 0 2px 4px}.overview{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0}.stat{padding:12px;border-radius:12px;background:#eef5f1;color:var(--ink)}.stat strong{display:block;font-size:25px;line-height:1.2}.stat span{font-size:13px;color:var(--muted)}
+.card{background:var(--paper);border:1px solid #e3e7df;border-radius:var(--radius);padding:clamp(14px,2.4vw,24px);margin-bottom:14px;box-shadow:0 2px 6px #163c3910}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread{justify-content:space-between}.chips{display:grid;grid-template-columns:repeat(11, minmax(0,1fr));gap:7px;margin:12px 0}.chip[data-explore]{min-width:44px}.chip{padding:9px 0;min-height:48px;font-size:19px}.chip[aria-pressed=true]::after{content:"";display:inline-block;width:5px;height:5px;background:#aee3cc;border-radius:50%;margin:0 0 2px 4px}.overview{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0}.stat{padding:12px;border-radius:12px;background:#eef5f1;color:var(--ink)}.stat strong{display:block;font-size:25px;line-height:1.2}.stat span{font-size:13px;color:var(--muted)}
 .learn-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}.learn-grid .card{min-width:0}.counter{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:10px 0;border-bottom:1px solid var(--line)}.counter:last-child{border-bottom:0}.counter label{font-weight:650}.stepper{display:flex;gap:6px;align-items:center}.stepper strong{min-width:27px;text-align:center;font-size:24px}.stepper button{width:48px;padding:5px 0;font-size:24px}.formula{font-size:clamp(36px,6vw,60px);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.2;text-align:center;margin:15px 0 8px}.groups{display:flex;flex-direction:column;gap:5px;max-width:520px;margin:18px auto}.group{display:flex;gap:7px;align-items:center;padding:5px 8px;background:#edf5ef;border:1px solid #d6e5dd;border-radius:9px;min-height:33px}.group:nth-child(even){background:#e2f0f3;border-color:#cfe1e6}.group span{width:clamp(14px,4vw,23px);height:clamp(14px,4vw,23px);flex:none;border-radius:50%;background:#42847b;border:1px solid #33766f}.group:nth-child(even) span{background:#387c9c;border-color:#2d6d8b}.group em{font-size:13px;color:var(--muted);font-style:normal}.empty{padding:20px;border:2px dashed var(--line);border-radius:11px;text-align:center;color:var(--muted)}.addition{text-align:center;font-weight:650;line-height:1.4;margin:12px 0;overflow-wrap:anywhere}.numberline{display:flex;align-items:flex-start;justify-content:space-between;gap:3px;margin:16px 0 0}.numberline span{position:relative;flex:1;text-align:center;font-size:14px;font-weight:700;color:var(--brand);white-space:nowrap;padding-top:16px}.numberline span:before{content:"";position:absolute;top:3px;left:50%;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:#42847b}.numberline span:not(:last-child):after{content:"";position:absolute;top:7px;left:50%;width:calc(100% + 3px);border-top:2px solid #42847b;z-index:0}.fact-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fact-list button{font-size:15px;min-height:45px;padding:7px}.fact-list .current{background:var(--pale);border:2px solid var(--brand)}.hint-box{border-radius:12px;background:#fff2df;padding:12px;margin:10px 0}.problem{margin-top:15px;border-top:1px solid var(--line);padding-top:16px}.problem input{width:95px;border:1px solid var(--line);border-radius:10px;min-height:48px;padding:10px;font-size:23px}
 .setup{max-width:720px;margin:auto}.setup .actions{margin-top:18px;display:grid;gap:9px}.settings{display:flex;gap:12px;flex-wrap:wrap;margin:15px 0}.settings label{display:flex;flex:1;flex-direction:column;gap:6px;font-weight:650;font-size:15px;min-width:175px}.settings select{min-height:48px;background:white;border:1px solid #aebfc0;color:var(--ink);border-radius:10px;padding:10px}
-.practice{max-width:640px;margin:auto}.session-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.session-top button{font-size:14px;padding:5px 12px;min-height:42px}.progress{height:9px;border-radius:9px;overflow:hidden;background:#e6eeea;margin:12px 0 18px}.progress div{height:100%;background:#368478;transition:width .2s}.answer-row{display:flex;justify-content:center;align-items:center;gap:10px;font-size:clamp(31px,6vw,52px);font-weight:800;margin:20px 0 18px;line-height:1.2;flex-wrap:wrap}.answer-display{min-width:104px;min-height:70px;font-size:clamp(34px,6vw,52px);color:var(--brand);font-weight:800;display:inline-flex;align-items:center;justify-content:center;background:#edf5f2;border:2px solid #80aaa4;border-radius:13px;padding:8px 12px;font-variant-numeric:tabular-nums}.answer-display.blank{color:#7a9292}.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:450px;margin:0 auto}.keypad button{font-size:27px;min-height:58px;background:#f8faf8;border:1px solid #b5c8c3;padding:6px}.keypad button.primary{font-size:18px;background:var(--brand);color:white;border-color:var(--brand)}.keypad .erase{font-size:24px}.assist{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}.assist button{font-size:15px;min-height:46px}.feedback{margin:16px 0;border-radius:14px;padding:16px;background:#e1f3e8;border:1px solid #b6d9c7}.feedback.wrong{background:#fff1df;border-color:#e9ceb0}.feedback strong{font-size:22px;display:block;margin-bottom:5px}.summary{max-width:750px;margin:auto}.summary h2{text-align:center}.summary .overview{margin-bottom:18px}.corrections{margin:10px 0;display:grid;gap:7px}.correction{padding:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;background:#f6f7f3;border-radius:9px;flex-wrap:wrap}.correction b{font-size:18px}.correct{color:var(--green)}.wrongText{color:var(--orange)}.legend{font-size:14px;color:var(--muted)}details{font-size:14px;color:var(--muted);line-height:1.5;margin:20px 0}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}details a{color:var(--brand)}.storage-warning{font-size:14px;padding:7px;border-radius:9px;background:var(--peach);margin:5px 0}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}
+.practice{max-width:640px;margin:auto}.session-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.session-top button{font-size:14px;padding:5px 12px;min-height:44px}.progress{height:9px;border-radius:9px;overflow:hidden;background:#e6eeea;margin:12px 0 18px}.progress div{height:100%;background:#368478;transition:width .2s}.answer-row{display:flex;justify-content:center;align-items:center;gap:10px;font-size:clamp(31px,6vw,52px);font-weight:800;margin:20px 0 18px;line-height:1.2;flex-wrap:wrap}.answer-display{min-width:104px;min-height:70px;font-size:clamp(34px,6vw,52px);color:var(--brand);font-weight:800;display:inline-flex;align-items:center;justify-content:center;background:#edf5f2;border:2px solid #80aaa4;border-radius:13px;padding:8px 12px;font-variant-numeric:tabular-nums}.answer-display.blank{color:#7a9292}.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:450px;margin:0 auto}.keypad button{font-size:27px;min-height:58px;background:#f8faf8;border:1px solid #b5c8c3;padding:6px}.keypad button.primary{font-size:18px;background:var(--brand);color:white;border-color:var(--brand)}.keypad .erase{font-size:24px}.assist{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}.assist button{font-size:15px;min-height:46px}.feedback{margin:16px 0;border-radius:14px;padding:16px;background:#e1f3e8;border:1px solid #b6d9c7}.feedback.wrong{background:#fff1df;border-color:#e9ceb0}.feedback strong{font-size:22px;display:block;margin-bottom:5px}.summary{max-width:750px;margin:auto}.summary h2{text-align:center}.summary .overview{margin-bottom:18px}.corrections{margin:10px 0;display:grid;gap:7px}.correction{padding:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;background:#f6f7f3;border-radius:9px;flex-wrap:wrap}.correction b{font-size:18px}.correct{color:var(--green)}.wrongText{color:var(--orange)}.legend{font-size:14px;color:var(--muted)}details{font-size:14px;color:var(--muted);line-height:1.5;margin:20px 0}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}details a{color:var(--brand)}.storage-warning{font-size:14px;padding:7px;border-radius:9px;background:var(--peach);margin:5px 0}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}
 @media(max-width:720px){main{padding:12px}.chips{grid-template-columns:repeat(6,minmax(0,1fr))}.learn-grid{grid-template-columns:1fr}.mode-nav{gap:5px}.mode-nav button{padding:8px 4px;font-size:15px}.numberline span{font-size:11px}.row .quiet{padding:7px 10px}.keypad button{min-height:55px}.session-top{font-size:15px}.stat{padding:9px}.stat span{font-size:12px}.stat strong{font-size:22px}}
 /* Révision : mêmes repères visuels que les fiches QCM. */
 .selection-heading { font-size:20px; margin:0; }
@@ -29,7 +29,7 @@ button:disabled { cursor:default; }
 main { padding:clamp(12px,2.4vw,28px); }
 .mode-nav { max-width:620px; gap:5px; padding:5px; background:#e6ebe7; border-radius:15px; }
 .mode-nav button { border-color:transparent; background:transparent; padding:8px 6px; min-height:48px; }
-.mode-nav button[aria-pressed=true] { background:var(--brand); }
+.mode-nav button[aria-pressed=true] { background:var(--brand); opacity:1; color:white; }
 .chip[aria-pressed=true] { background:#e7f2f4; color:var(--brand); border-color:var(--brand); box-shadow:inset 0 0 0 1px var(--brand); }
 .chip[aria-pressed=true]::after { display:none; }
 .answer-display.blank { color:#46636c; }
@@ -45,7 +45,7 @@ main { padding:clamp(12px,2.4vw,28px); }
 <body>
 <main>
 <header><div><h1>Mes tables de multiplication</h1><p class="muted">Mathématiques · CE2</p></div><div class="muted" id="storageStatus"></div></header>
-<nav class="mode-nav" aria-label="Modes de travail"><button data-mode="discover" aria-pressed="true">Découvrir</button><button data-mode="train" aria-pressed="false">Entraînement</button><button data-mode="test" aria-pressed="false">Évaluation</button></nav>
+<nav class="mode-nav" aria-label="Modes de travail"><button data-mode="discover" aria-pressed="true">Découvrir</button><button data-mode="train" aria-pressed="false">S’entraîner</button><button data-mode="test" aria-pressed="false">M’évaluer</button></nav>
 <section id="selection" class="card">
 <div class="row spread"><h2 class="selection-heading">Mes tables</h2><div class="row"><button class="quiet" data-action="focus">3 et 5</button><button class="quiet" data-action="all">Toutes</button></div></div>
 <div class="chips" id="tables" aria-label="Choisir les tables"></div>
@@ -68,11 +68,11 @@ const Tables=(()=>{
  const day=n=>{const d=new Date(n);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
  const int=(n,min,max,fallback=0)=>Number.isInteger(n)&&n>=min&&n<=max?n:fallback;
  const cleanTables=arr=>{const t=Array.isArray(arr)?Array.from(new Set(arr.filter(n=>Number.isInteger(n)&&n>=0&&n<=10))).sort((a,b)=>a-b):[];return t.length?t:[3,5]};
- const blank=()=>({attempts:0,correct:0,streak:0,days:0,lastDay:'',due:0,errors:0,lastMs:0,variants:{}});
+ const blank=()=>({attempts:0,correct:0,streak:0,days:0,lastDay:'',due:0,errors:0,assisted:0,passed:0,lastMs:0,variants:{}});
  function normalize(raw){
   const out=defaults();if(!raw||raw.version!==1)return out;out.tables=cleanTables(raw.tables);
   for(const a of range)for(const b of range.filter(b=>b>=a)){const k=key(a,b),r=raw.facts&&raw.facts[k];if(!r||typeof r!=='object')continue;
-   const safe=blank();for(const prop of ['attempts','correct','streak','days','due','errors','lastMs'])safe[prop]=int(r[prop],0,Number.MAX_SAFE_INTEGER);
+   const safe=blank();for(const prop of ['attempts','correct','streak','days','due','errors','assisted','passed','lastMs'])safe[prop]=int(r[prop],0,Number.MAX_SAFE_INTEGER);
    safe.lastDay=typeof r.lastDay==='string'?r.lastDay.slice(0,20):'';
    for(const first of [a,b]){const second=first===a?b:a;for(const type of ['product','left','right']){const v=first+'x'+second+':'+type;const n=r.variants&&r.variants[v];if(Number.isInteger(n)&&n>=0)safe.variants[v]=n;}}
    out.facts[k]=safe;
@@ -87,13 +87,14 @@ const Tables=(()=>{
  const familiar=n=>[1,2,5,10].includes(n);
  const difficulty=(f,t)=>{const b=other(f,t);return (b===1||t===1)?0:b===10||t===10?1:familiar(b)?2:[6,7,8,9].includes(b)?(familiar(t)?5:7):familiar(t)?3:5};
  const mastered=r=>!!r&&r.streak>=3&&r.days>=2;
- function record(state,q,success,assisted,ms,now=Date.now()){
+ function record(state,q,success,assisted,ms,now=Date.now(),passed=false){
   const r=state.facts[q.key]||(state.facts[q.key]=blank());r.attempts++;
   const v=q.a+'x'+q.b+':'+q.type;r.variants[v]=(r.variants[v]||0)+1;
   if(success&&!assisted){r.correct++;r.streak++;if(Number.isFinite(ms)&&ms>=0)r.lastMs=Math.round(ms);const d=day(now);
    if(r.lastDay!==d){r.days++;r.lastDay=d;r.due=now+[1,3,7,14][Math.min(3,r.days-1)]*DAY;}
    else if(!r.due)r.due=now+DAY;
-  }else{r.streak=0;r.days=0;r.lastDay='';r.errors++;r.due=now+DAY;}
+  }else{r.streak=0;r.days=0;r.lastDay='';if(passed)r.passed++;else if(success)r.assisted++;else r.errors++;
+   r.due=now+DAY;}
   return r;
  }
  const shuffle=(a,rng=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -185,10 +186,46 @@ const Tables=(()=>{
 'use strict';
 const $=id=>document.getElementById(id);
 const STORE='revision-fiches-tables-ce2-v1';
-let storage=true,state;
-try{state=Tables.normalize(JSON.parse(localStorage.getItem(STORE)||'null'));localStorage.setItem(STORE,JSON.stringify(state));}
-catch(e){try{localStorage.setItem(STORE,JSON.stringify(Tables.defaults()));state=Tables.defaults()}catch(e2){storage=false;state=Tables.defaults()}}
-function save(){try{localStorage.setItem(STORE,JSON.stringify(state));storage=true}catch(e){storage=false}storageStatus()}
+// V1 rewrites its own data at startup, dropping fields it does not know.
+// Keep only the two new counters separately for a round trip through V1.
+const EXTRAS=STORE+'.aides-passages';
+let storage=true,readOnly=false,state=Tables.defaults();
+function save(){
+ if(!readOnly){
+  try{
+   const extras={};
+   for(const [key,r] of Object.entries(state.facts)){
+    if(r.assisted||r.passed)extras[key]={attempts:r.attempts,assisted:r.assisted,passed:r.passed};
+   }
+   localStorage.setItem(STORE,JSON.stringify(state));
+   localStorage.setItem(EXTRAS,JSON.stringify(extras));
+   storage=true;
+  }catch(e){storage=false}
+ }
+ storageStatus();
+}
+try{
+ const original=localStorage.getItem(STORE);
+ if(original!=null){
+  const raw=JSON.parse(original);
+  const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
+  if(raw?.version!==1||!object(raw.facts)||!Array.isArray(raw.tables)||!Array.isArray(raw.history)){
+   throw new Error('Données locales incompatibles');
+  }
+  state=Tables.normalize(raw);
+  const extra=JSON.parse(localStorage.getItem(EXTRAS)??'{}');
+  if(!object(extra))throw new Error('Compteurs illisibles');
+  for(const [key,r] of Object.entries(state.facts)){
+   const saved=extra[key];
+   if(!saved||!Number.isSafeInteger(saved.attempts)||saved.attempts>r.attempts)continue;
+   for(const field of ['assisted','passed']){
+    if(!Object.hasOwn(raw.facts[key],field)&&Number.isSafeInteger(saved[field])&&saved[field]>=0&&saved[field]<=saved.attempts)r[field]=saved[field];
+   }
+  }
+  // Existing sessions from the first adaptive build may lack the backup.
+  if(Object.values(state.facts).some(r=>r.assisted||r.passed))save();
+ }
+}catch(e){readOnly=true;storage=false}
 function storageStatus(){$('storageStatus').textContent=storage?'Progrès enregistrés sur cet appareil':'Stockage indisponible : progrès temporaires'}
 const deepTable=new URLSearchParams(location.search).get('theme');
 if(/^table-(?:10|[0-9])$/.test(deepTable||''))state.tables=[Number(deepTable.slice(6))];
@@ -202,7 +239,7 @@ function top(){
  const active=screen==='session';$('selection').hidden=active||screen==='summary';$('parents').hidden=active;
  document.querySelectorAll('[data-mode]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.mode===mode));b.disabled=active});
  const st=Tables.stats(state,state.tables);$('tables').innerHTML=(mode==='discover'?Tables.range:Tables.practiceRange).map(t=>'<button class="chip" data-table="'+t+'" aria-pressed="'+state.tables.includes(t)+'" aria-label="Table de '+t+'">'+t+'</button>').join('');
- $('overview').hidden=!st.total; $('overview').innerHTML='<div class="stat"><strong>'+st.mastered+'/'+st.total+'</strong><span>Produits consolidés</span></div><div class="stat"><strong>'+st.seen+'/'+st.total+'</strong><span>Déjà travaillés</span></div><div class="stat"><strong>'+st.review+'</strong><span>À revoir aujourd’hui</span></div>';
+ $('overview').hidden=!st.total; $('overview').innerHTML='<div class="stat"><strong>'+st.mastered+'/'+st.total+'</strong><span>Calculs bien retenus</span></div><div class="stat"><strong>'+st.seen+'/'+st.total+'</strong><span>Déjà travaillés</span></div><div class="stat"><strong>'+st.review+'</strong><span>À revoir aujourd’hui</span></div>';
  storageStatus();
 }
 function strategy(a,b){
@@ -271,7 +308,7 @@ function submit(skip=false){
  if(!session||session.phase!=='answer')return;
  const s=session;if(!skip&&!s.value)return;
  const entered=skip?null:Number(s.value),correct=entered===s.q.answer,ms=Date.now()-s.shown,autonomous=correct&&!s.hint,timingValid=s.timingValid&&!document.hidden&&Tables.timeValid(ms);
- Tables.record(state,s.q,correct,s.hint,timingValid?ms:null);
+ Tables.record(state,s.q,correct,s.hint,timingValid?ms:null,Date.now(),skip);
  s.answers.push({q:s.q,entered,correct,autonomous,ms:timingValid?ms:null,timingValid,assisted:s.hint});save();
  if(s.kind==='train'){
   if(!autonomous){const k=s.q.key;const count=s.tries[k]||0;if(count<2&&Tables.retry(s.queue,s.index,s.queue[s.index],s.target+6))s.tries[k]=count+1;}
@@ -292,18 +329,18 @@ function summary(){
  const errors=s.answers.filter(a=>!a.autonomous);
  const title=s.kind==='challenge'?'Fin du défi !':'Séance terminée !';
  const rows=errors.map(a=>'<div class="correction"><b>'+fmt(a.q.a,a.q.b)+'</b><span class="'+(a.correct?'':'wrongText')+'">'+(a.entered===null?'Calcul passé':a.assisted&&a.correct?'Réussi avec indice':(a.q.type==='product'?'Ta réponse : ':'Nombre manquant saisi : ')+a.entered)+'</span></div>').join('');
- $('content').innerHTML='<section class="card summary"><h2>'+title+'</h2><p style="text-align:center">'+(total?'Chaque séance t’aide à progresser.':'Tu peux recommencer quand tu veux.')+'</p><div class="overview"><div class="stat"><strong>'+correct+'/'+total+'</strong><span>Réussis sans aide</span></div><div class="stat"><strong>'+(errors.length)+'</strong><span>À revoir</span></div><div class="stat"><strong>'+(mid===null?'—':(mid/1000).toFixed(1)+' s')+'</strong><span>Délai médian (saisie incluse)</span></div></div>'+(assisted?'<p>'+assisted+' calcul'+(assisted>1?'s':'')+' réussi'+(assisted>1?'s':'')+' avec un indice.</p>':'')+(s.expired?'<p class="muted">Les calculs non terminés à la fin de la minute n’ont pas été comptés.</p>':'')+(total&&s.kind==='train'?diagnosticHTML(s):'')+(errors.length?'<h3>Les calculs à revoir</h3><div class="corrections">'+rows+'</div>':total?'<p class="correct">Tous les résultats ont été retrouvés sans aide. Beau travail !</p>':'')+'<div class="row" style="margin-top:18px"><button class="primary" data-action="restart">Nouvelle séance</button><button data-action="goTrain">S’entraîner</button><button data-action="home">Découvrir</button></div></section>';
+ $('content').innerHTML='<section class="card summary"><h2>'+title+'</h2><p style="text-align:center">'+(total?'Voici tous tes essais, même quand tu as refait un calcul.':'Tu peux recommencer quand tu veux.')+'</p><div class="overview"><div class="stat"><strong>'+correct+'/'+total+'</strong><span>Réussis sans aide</span></div><div class="stat"><strong>'+(errors.length)+'</strong><span>À revoir</span></div><div class="stat"><strong>'+(mid===null?'—':(mid/1000).toFixed(1)+' s')+'</strong><span>Délai médian (saisie incluse)</span></div></div>'+(assisted?'<p>'+assisted+' calcul'+(assisted>1?'s':'')+' réussi'+(assisted>1?'s':'')+' avec un indice.</p>':'')+(s.expired?'<p class="muted">Les calculs non terminés à la fin de la minute n’ont pas été comptés.</p>':'')+(total&&s.kind==='train'?diagnosticHTML(s):'')+(errors.length?'<h3>Les calculs à revoir</h3><div class="corrections">'+rows+'</div>':total?'<p class="correct">Tous les résultats ont été retrouvés sans aide. Beau travail !</p>':'')+'<div class="row" style="margin-top:18px"><button class="primary" data-action="restart">Nouvelle séance</button><button data-action="goTrain">S’entraîner</button><button data-action="home">Découvrir</button></div></section>';
 }
 function diagnosticHTML(s){
  const diagnostic=Tables.diagnose(s.answers,s.tables),rows=diagnostic.tables.filter(r=>r.total>0);
  const lines=rows.map(r=>{
   const pace=r.median===null?(r.samples+' temps : encore trop peu'):(r.median/1000).toFixed(1).replace('.',',')+' s';
-  let advice='';if(r.slower)advice='Cette table semble te demander plus de temps. Revois '+r.slowExamples.map(q=>q.a+' × '+q.b).join(' et ')+' tranquillement, puis réessaie sans aide.';
+  let advice='';if(r.slower&&!r.errors&&!r.passed&&!r.assisted)advice='Cette table semble te demander plus de temps. Revois '+r.slowExamples.map(q=>q.a+' × '+q.b).join(' et ')+' tranquillement, puis réessaie sans aide.';
   else if(r.errors||r.passed||r.assisted)advice='Revois cette table sans te presser : '+[r.errors?r.errors+' erreur'+(r.errors>1?'s':''):'',r.passed?r.passed+' calcul'+(r.passed>1?'s':'')+' passé'+(r.passed>1?'s':''):'',r.assisted?r.assisted+' avec indice':''].filter(Boolean).join(', ')+'.';
   return '<div class="diagnostic-row" data-table-diagnostic="'+r.table+'"><strong>Table de '+r.table+'</strong><span class="pace">'+escape(pace)+'</span><span>'+r.correct+'/'+r.total+' sans aide au premier essai</span>'+(advice?'<p>'+escape(advice)+'</p>':'')+'</div>';
  }).join('');
  const patterns=diagnostic.patterns.map(p=>'<div class="advice"><h3>'+escape(p.label)+' · '+p.count+' calcul'+(p.count>1?'s':'')+'</h3><p>'+escape(p.examples.map(a=>promptText(a.q)+' : '+a.entered+' au lieu de '+a.q.answer).join(' ; '))+'</p><p>'+escape(p.tip)+'</p></div>').join('');
- return '<section class="table-diagnostics" id="table-diagnostics"><h3>Mes tables à travailler</h3><div class="diagnostics-list">'+lines+'</div><p class="diagnostic-note">Temps médian des produits réussis sans aide au premier essai, saisie comprise. Comparaison à partir de 3 temps par table, sans interruption. La rapidité varie selon les calculs ; la justesse passe d’abord.</p></section>'+(patterns?'<section id="error-advice"><h3>Mes astuces pour les erreurs</h3><p class="diagnostic-note">Ces résultats ressemblent à certains types d’erreurs ; cela ne dit pas exactement comment tu as calculé.</p>'+patterns+'</section>':'');
+ return '<section class="table-diagnostics" id="table-diagnostics"><h3>Mes tables au premier essai</h3><div class="diagnostics-list">'+lines+'</div><p class="diagnostic-note">Temps médian des produits réussis sans aide au premier essai, saisie comprise. Comparaison à partir de 3 temps par table, sans interruption. La rapidité varie selon les calculs ; la justesse passe d’abord.</p></section>'+(patterns?'<section id="error-advice"><h3>Mes astuces après le premier essai</h3><p class="diagnostic-note">Ces résultats ressemblent à certains types d’erreurs ; cela ne dit pas exactement comment tu as calculé.</p>'+patterns+'</section>':'');
 }
 function selectTables(next){state.tables=Tables.normalize({version:1,tables:next}).tables;if(!state.tables.includes(shownTable)){shownTable=state.tables[0];per=shownTable} save();render()}
 function action(a,b){
@@ -318,10 +355,23 @@ function action(a,b){
  else if(a==='hint'){session.hint=true;renderQuestion()}
  else if(a==='next')next();else if(a==='finish')finish();
  else if(a==='restart'){screen='setup';render()}
- else if(a==='reset'){if(!resetPending){resetPending=true;b.textContent='Confirmer l’effacement';$('resetNotice').textContent='Cette action efface tous les résultats de cet appareil.'}else{state=Tables.defaults();save();resetPending=false;b.textContent='Effacer les progrès';$('resetNotice').textContent='Progrès effacés.';render()}}
+ else if(a==='reset'){if(!resetPending){resetPending=true;b.textContent='Confirmer l’effacement';$('resetNotice').textContent='Cette action efface tous les résultats de cet appareil.'}else{state=Tables.defaults();readOnly=false;save();resetPending=false;b.textContent='Effacer les progrès';$('resetNotice').textContent=storage?'Progrès effacés.':'Effacement impossible sur cet appareil.';render()}}
+}
+// A second tap can land on a different control after the DOM is replaced.
+// Keyboard activation (detail 0) and deliberate taps elsewhere stay immediate.
+let transitionTap=null;
+function repeatedTap(e){
+ if(!e?.detail||!transitionTap)return false;
+ const elapsed=e.timeStamp-transitionTap.time;
+ return elapsed>=0&&elapsed<350&&Math.hypot(e.clientX-transitionTap.x,e.clientY-transitionTap.y)<=24;
+}
+function rememberTap(e){
+ transitionTap=e?.detail?{time:e.timeStamp,x:e.clientX,y:e.clientY}:null;
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(repeatedTap(e))return;
+ if(screen==='session'&&['answer','skip','next'].includes(b.dataset.action))rememberTap(e);
  if(b.dataset.mode){mode=b.dataset.mode;screen='setup';render();return}
  if(b.dataset.table!==undefined){const t=Number(b.dataset.table),arr=state.tables.includes(t)?state.tables.filter(x=>x!==t):[...state.tables,t];if(arr.length)selectTables(arr);return}
  if(b.dataset.explore!==undefined){shownTable=Number(b.dataset.explore);per=shownTable;discover();return}

@@ -6,7 +6,7 @@
     "description": "Additions et soustractions, colonne par colonne.",
     "mark": "123 + 45",
     "path": "fiches/ce2/mathematiques/calcul-pose.html",
-    "sha256": "51fc42c3aea4ce2db27258fa1ccb39a7bd1dd7554e8383c9eb79b6a9c122cbc0",
+    "sha256": "ea6f03e8f372f36352c77a5658f18e4df92a74993686c6b6b3ddaba90a71e55d",
     "review": "approved",
     "provenance": "Activité originale autonome, sans médias de cours. Correctifs de navigation, saisie et validation.",
     "themes": [
@@ -27,7 +27,7 @@
     "description": "Comprendre les tables, s’entraîner sur les calculs difficiles et recevoir des conseils.",
     "mark": "3 × 5",
     "path": "fiches/ce2/mathematiques/tables-de-multiplication.html",
-    "sha256": "7415c65a3d8ef5505f05d00924dbbb6130336e125f556c5aa546dfe6b07a4713",
+    "sha256": "975d3054a0697008d74ec49f2de68b65fd8f1c3c235ee13eb680732990ad7f71",
     "review": "approved",
     "provenance": "Activité originale autonome, sans médias de cours. Correctifs de contraste, chrono facultatif et liens thématiques. Répartition équilibrée, exclusion de zéro hors découverte et diagnostic local de séance (PR source #38).",
     "themes": [
@@ -84,9 +84,9 @@
     "description": "Découvrir les écritures, l’habitat gaulois, la conquête, les villas, les repas, les mosaïques et la ville romaine.",
     "mark": "3300 av. J.-C.",
     "path": "fiches/ce2/histoire/antiquite.html",
-    "sha256": "ccb352e40c8a0ecf69b7d7480d6c9e5e6fc1bf8b008e41af980d90145db27148",
+    "sha256": "025918e34594cb7cbc97a7855b874cc9d53326584b4c3d85b3fa4f0897a4eef6",
     "review": "approved",
-    "provenance": "Textes et schémas originaux ; 19 photographies de Wikimedia Commons, domaine public, CC0 ou Creative Commons BY/BY-SA, créditées et intégrées hors ligne. Voir les sources dans la fiche. Navigation réversible issue du dépôt privé (PR #17) ; revue et CI de publication requises. Correctif des choix neutres avant réponse (PR source #31). Validation explicite et bilan vérifiable des réponses (PR source #36). Complément de fidélité au cours : 39 questions et 25 documents crédités, sept nouveaux visuels haute définition (source PR #48).",
+    "provenance": "Textes et schémas originaux. 39 questions et 25 documents crédités et intégrés. Sources et licences détaillées dans la fiche et PHOTOGRAPHIES-ANTIQUITE.md.",
     "themes": [
       {
         "id": "ecriture",
@@ -113,7 +113,7 @@
     "description": "Villes, fleuves, reliefs, voisins, drapeaux et lecture de carte.",
     "mark": "Atlas",
     "path": "fiches/ce2/geographie/geographie.html",
-    "sha256": "226dd7b528a786271759ef09035e15cb13559135ceea4b97e5f9eeb37662cd6b",
+    "sha256": "8ecacc2d74b14a21a0f3f53c2439ca3846b050dee62465472cb6fe17fe5d7967",
     "review": "approved",
     "provenance": "Fonds IGN 2016, Licence ouverte Etalab, adaptés. Photos Wikimedia Commons sous CC BY/CC BY-SA, crédits et licences intégrés. Photographie de la pyramide du Louvre exclue par prudence. Aucun document scolaire brut.",
     "themes": [
@@ -154,5 +154,15 @@
         "title": "Paris"
       }
     ]
+  },
+  {
+    "level": "CE2",
+    "subject": "Histoire",
+    "title": "L’Antiquité — Collection de découvertes",
+    "path": "essais/antiquite-collection.html",
+    "distribution": "pilot",
+    "review": "approved",
+    "provenance": "Pilote déjà publié séparément. 32 questions, 19 photos créditées et Jost sous SIL OFL. Progrès indépendants.",
+    "sha256": "5ad4e5fe24cf587b25a2bfb5111ea8d4e38146fe095b08aeea9e7cc8bc6d13e5"
   }
 ]

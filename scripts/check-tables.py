@@ -42,22 +42,49 @@ try {
  const table3=document.querySelector('[data-table-diagnostic="3"]');
  if(!document.hidden){a(table3.querySelector('.pace').textContent==='5,2 s','Temps médian propre à la table 3');a(table3.textContent.includes('demander plus de temps'),'Conseil de fluidité ciblé')}
  click('[data-action="restart"]');size(12);click('[data-action="start"]');
+
  for(let i=0;i<2;i++){
   const [x,y]=read();t+=2100;digits(x*(y===10?y-1:y+1));
   a(document.querySelector('.feedback.wrong'),'Erreur numérique reconnue');click('[data-action="next"]');
  }
  click('[data-action="skip"]');click('[data-action="next"]');
+ const [hx,hy]=read();
+ click('[data-action="hint"]');t+=2500;digits(hx*hy);
+
+ click('[data-action="next"]');
  click('[data-action="finish"]');fit();
  a(document.querySelector('#error-advice'),'Conseil en cas de réponse incorrecte');
  const corrections=[...document.querySelectorAll('.correction')];
  a(corrections.filter(el=>el.textContent.includes('Ta réponse :')).length===2,'Exactement deux erreurs numériques');
  a(corrections.filter(el=>el.textContent.includes('Calcul passé')).length===1,'Calcul passé distinct');
- click('[data-mode="test"]');size(27);click('[data-action="start"]');
- for(let i=0;i<27;i++){
-   const [x,y]=read();t+=1500;digits(x*y);
-   a(!document.querySelector('.feedback'),'Pas de correction pendant l’évaluation');fit();
+ a(corrections.filter(el=>el.textContent.includes('Réussi avec indice')).length===1,'Indice distinct');
+ for(const kind of ['train','test']){
+  for(const n of kind==='train'?[12,20]:[12,20,27]){
+   click('[data-mode="'+kind+'"]');size(n);click('[data-action="start"]');
+   a(!document.querySelector('#remaining'),'Sans chronomètre');
+   const products=new Set(),covered=new Set();
+   for(let i=0;i<n;i++){
+    const [x,y]=read();
+    a(x>0&&y>0,'Aucun facteur nul');
+    const key=Tables.key(x,y);products.add(key);covered.add(x);covered.add(y);
+    const last=()=>JSON.parse(localStorage.getItem('revision-fiches-tables-ce2-v1')).facts[key]?.lastMs;
+    const before=last();
+    if(i===0){
+     Object.defineProperty(document,'hidden',{value:true,configurable:true});
+     document.dispatchEvent(new Event('visibilitychange'));
+     delete document.hidden;
+    }
+    t+=i===0?3456:1500;digits(x*y);
+    if(i===0)a(last()===before,'Interruption exclue du temps de réponse');
+    if(kind==='train')click('[data-action="next"]');
+    else a(!document.querySelector('.feedback'),'Pas de correction pendant l’évaluation');
+    fit();
+   }
+   a(products.size===n,n+' produits distincts');
+   for(const table of [2,3,5])a(covered.has(table),"Table absente "+table);
+   a(document.querySelector('.summary').textContent.includes(n+'/'+n),'Série parfaite de '+n);
+  }
  }
- a(document.querySelector('.summary').textContent.includes('27/27'),'Évaluation parfaite');
  document.documentElement.dataset.tablesCheck='ok';
 } catch(e) {document.documentElement.dataset.tablesCheck='failed';document.body.append('TEST ERROR: '+e.message)}
 </script>
