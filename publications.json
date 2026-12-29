@@ -6,7 +6,7 @@
     "description": "Additions et soustractions, colonne par colonne.",
     "mark": "123 + 45",
     "path": "fiches/ce2/mathematiques/calcul-pose.html",
-    "sha256": "c334722e576dc9542d2ea6b349991565b011b6868ed4220d6c5a2661e6bebc72",
+    "sha256": "df1939c88e5e08d5bd192717bd993fedc01b213780b619c6762e9bc3bb78101d",
     "review": "approved",
     "provenance": "Activité originale autonome, sans médias de cours. Correctifs de navigation, saisie et validation. Charte Collection avec Jost sous SIL OFL. Vignettes originales intégrées.",
     "themes": [
@@ -29,7 +29,7 @@
     "description": "Comprendre les tables, s’entraîner sur les calculs difficiles et recevoir des conseils.",
     "mark": "3 × 5",
     "path": "fiches/ce2/mathematiques/tables-de-multiplication.html",
-    "sha256": "5220900abe2233fa2bad58e1c21470dbae0c11fa2effff4ca61547726dcb6c5b",
+    "sha256": "32f8bb68439ad9fc6e5b4dd80dd12d2e59c0625ede6ff51a2a125dae8612ec3a",
     "review": "approved",
     "provenance": "Activité originale autonome, sans médias de cours. Correctifs de contraste, chrono facultatif et liens thématiques. Répartition équilibrée, exclusion de zéro hors découverte et diagnostic local de séance (PR source #38). Charte Collection avec Jost sous SIL OFL. Vignettes originales intégrées.",
     "themes": [
@@ -88,7 +88,7 @@
     "description": "Découvrir les écritures, l’habitat gaulois, la conquête, les villas, les repas, les mosaïques et la ville romaine.",
     "mark": "3300 av. J.-C.",
     "path": "fiches/ce2/histoire/antiquite.html",
-    "sha256": "6515fe29c18ac3a7fe5298a95fa05b3be3637d61f7433141e15508e7a560d043",
+    "sha256": "288bf9c72bcc4cd3f9ff8a6e9be9573286549da87fabbe839d6473c87781b489",
     "review": "approved",
     "provenance": "Textes et schémas originaux. 39 questions et 25 documents crédités et intégrés. Sources et licences détaillées dans la fiche et PHOTOGRAPHIES-ANTIQUITE.md. Charte Collection avec Jost sous SIL OFL. Vignettes issues des documents crédités.",
     "themes": [
@@ -120,7 +120,7 @@
     "description": "Villes, fleuves, reliefs, voisins, drapeaux et lecture de carte.",
     "mark": "Atlas",
     "path": "fiches/ce2/geographie/geographie.html",
-    "sha256": "6219551af516fcc1bf0b7310a6540aafa1768b23538bc356f3cf0ff32bd14b57",
+    "sha256": "5ec19b3b8ed8959090994b2d8f38188b57071b1e2e2fc88bd572af8d029f07c7",
     "review": "approved",
     "provenance": "Fonds IGN 2016, Licence ouverte Etalab, adaptés. Photos Wikimedia Commons sous CC BY/CC BY-SA, crédits et licences intégrés. Photographie de la pyramide du Louvre exclue par prudence. Aucun document scolaire brut. Charte Collection avec Jost sous SIL OFL. Vignettes originales intégrées.",
     "themes": [
@@ -172,6 +172,6 @@
     "distribution": "pilot",
     "review": "approved",
     "provenance": "Pilote déjà publié séparément. 32 questions, 19 photos créditées et Jost sous SIL OFL. Progrès indépendants.",
-    "sha256": "ec0fc7f0b0aba54b30118e66603ce91efefb7a63af2148d92a0513829724a100"
+    "sha256": "2e10ed200f23450e7c4b1728e2df32829bb2dea475c65507ce8fab7bae5b6a51"
   }
 ]
