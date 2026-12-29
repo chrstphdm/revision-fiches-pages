@@ -41,6 +41,38 @@ def illustration(entry):
         return (ROOT / 'scripts/groupes.svg').read_text(encoding='utf-8')
     return html.escape(entry.get('mark', ''))
 
+def collection_media(entries):
+    """Les dessins et documents proviennent des mêmes exports que les exercices."""
+    artwork, credits = {}, []
+    font = None
+    for entry in entries:
+        page = (DOCS / entry['path']).read_text(encoding='utf-8')
+        data = re.search(r'<script id="theme-art" type="application/json">(.*?)</script>', page)
+        if not data:
+            continue
+        if not font:
+            font = re.search(r'@font-face\{font-family:CollectionDisplay;[^}]+}', page)[0]
+            license_text = re.search(r'<!-- Jost font license.*?-->', page, re.S)[0]
+        images = json.loads(data[1])
+        if 'const themeDocuments=' in page:
+            photos = json.loads(re.search(r'^const PHOTOS=(.*);$', page, re.M)[1])
+            keys = json.loads(re.search(r'^const themeDocuments=(.*);$', page, re.M)[1])
+            for slug, key in keys.items():
+                photo = photos[key]
+                images[slug] = photo['src']
+                credit = {k: html.escape(photo[k], quote=True) for k in ('title','source','author','licenseUrl','license')}
+                credits.append('<li><a href="{source}" rel="noreferrer">{title}</a> · {author} · '
+                               '<a href="{licenseUrl}" rel="noreferrer">{license}</a></li>'.format(**credit))
+        for theme in entry.get('themes', []):
+            src = images[theme['id']]
+            if not src.startswith(('data:image/svg+xml;base64,','data:image/webp;base64,')):
+                raise ValueError("Illustration de thème non autonome")
+            artwork[entry['path'],theme['id']] = f'<img alt="" src="{html.escape(src, quote=True)}">'
+    notice = ('<details class="credits"><summary>Crédits des photographies</summary><ul>'
+              + ''.join(credits) + '</ul></details>') if credits else ''
+    return artwork, notice, ('<style>' + font + '</style>' + license_text if font else '')
+
+
 def build():
     manifest = json.loads((ROOT / 'publications.json').read_text(encoding='utf-8'))
     groups = defaultdict(lambda: defaultdict(list))
@@ -74,6 +106,7 @@ def build():
     actual.update(p.relative_to(DOCS).as_posix() for p in (DOCS/'essais').rglob('*.html'))
     if paths != actual:
         raise ValueError(f'Exports hors manifeste: {actual - paths}; manquants: {paths - actual}')
+    artwork, credits, font = collection_media([e for e in manifest if e.get('distribution') != 'pilot'])
     esc = html.escape
     sections=[]
     anchors=[]
@@ -83,7 +116,10 @@ def build():
             for e in entries:
                 href = esc(e["path"], quote=True)
                 themes = e.get("themes", [])
-                links = "".join(f'<li><a href="{href}?theme={quote(t["id"])}">{esc(t["title"])}</a></li>' for t in themes)
+                links = "".join(
+                    f'<li><a href="{href}?theme={quote(t["id"])}">'
+                    f'{artwork.get((e["path"],t["id"]), "")}<span>{esc(t["title"])}</span></a></li>'
+                    for t in themes)
                 theme_nav = ''
                 if links:
                     theme_nav = (f'<details><summary>Choisir un thème ({len(themes)})'
@@ -101,6 +137,7 @@ def build():
         sections.append(f'<section class="level" id="classe-{slug}"><h2>{esc(level)}</h2><ul class="sheets">{"".join(rows)}</ul></section>')
     template = (ROOT / 'scripts/accueil.html').read_text(encoding='utf-8')
     template = template.replace('<!--SITE_NAV-->', (ROOT / 'scripts/navigation.html').read_text(encoding='utf-8'))
+    template = template.replace('<!--FONT-->', font).replace('<!--CREDITS-->', credits)
     navigation = '<nav aria-label="Classes">'+''.join(anchors)+'</nav>' if len(anchors)>1 else ''
     return template.replace('<!--CLASSES-->',navigation).replace('<!--CATALOGUE-->', ''.join(sections) or '<p>Aucune fiche disponible pour le moment.</p>')
 

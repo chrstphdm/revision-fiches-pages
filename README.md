@@ -42,3 +42,9 @@ En cas de régression après mise en ligne, rétablir par PR la révision préc�
 Le fragment `scripts/navigation.html` accompagne les exports approuvés. Le générateur l’intègre dans l’accueil. Lors d’un changement de navigation, mettre à jour ensemble le fragment, les fiches et les empreintes, puis régénérer le catalogue. Le test de parcours compare l’ordre des destinations avec les cartes de l’accueil et contrôle la confirmation de sortie.
 
 Pour naviguer hors ligne, conserver l’arborescence et ouvrir `index.html`. Une fiche téléchargée seule reste utilisable sans barre de navigation.
+
+## Charte Collection et choix des thèmes
+
+Pour une nouvelle publication, vérifier que les identifiants de `themes` correspondent aux liens du catalogue et aux illustrations du fichier autonome. Le générateur réutilise Jost et sa licence, les images de `theme-art` et les photographies d’histoire avec leurs crédits. La carte illustrée du catalogue est un lien. La sélection de plusieurs thèmes se fait dans la fiche.
+
+Les vignettes de géographie et de mathématiques sont des dessins originaux inclus dans les fiches. Pour chaque thème, toucher le texte puis l’image et vérifier la destination, y compris depuis un dossier hors ligne. Contrôler aussi les crédits au bas de l’accueil. Garder les 39 questions de la fiche d’histoire principale, le pilote à 32 questions et les deux stockages distincts.

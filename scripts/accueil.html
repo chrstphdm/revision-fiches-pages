@@ -6,7 +6,7 @@
 <meta name="description" content="Fiches de révision interactives par classe, matière et thème.">
 <title>Mes fiches de révision · V2</title>
 <style>
-:root{color-scheme:light;--bg:#edf3f4;--ink:#193947;--brand:#17546a;--muted:#46636c;--line:#c1d1d6;--focus:#a66012}
+:root{color-scheme:light;--bg:#f4f4ef;--ink:#283044;--brand:#17546a;--muted:#46636c;--line:#c1d1d6;--focus:#a66012}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
 main{width:min(100%,1150px);padding:36px 32px 22px;margin:auto}
@@ -23,9 +23,9 @@ nav a,.entry details a,footer a,summary{display:flex;align-items:center;min-heig
 .entry details a{padding:7px 20px;text-decoration:none;border-top:1px solid #dfe8eb;font-weight:550}
 .sheets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px}
 .entry{--accent:var(--brand);--paper:#edf3f4;--art:35%;background:white;border:1px solid var(--line);border-radius:16px;min-width:0;overflow-wrap:anywhere}
-.atlas{--accent:#146654;--paper:#dcefeb}
-.temple{--accent:#9a3827;--paper:#f8eadd}
-.operation,.products{--accent:#304f95;--paper:#e9f0fd}
+.atlas{--accent:#196f65;--paper:#e2f3ef}
+.temple{--accent:#a33b2d;--paper:#f7e7e2}
+.operation,.products{--accent:#3856a2;--paper:#eaf0ff}
 .activity{display:grid;grid-template-columns:var(--art) 1fr;align-items:stretch;color:var(--ink);text-decoration:none;border-radius:15px 15px 0 0;min-height:156px}
 .sample{min-width:0;display:grid;place-items:center;position:relative;background:var(--paper);border-radius:15px 0 0 0;overflow:hidden}
 .sample>*{position:absolute;width:100%;height:100%;object-fit:contain}
@@ -39,7 +39,23 @@ summary::-webkit-details-marker{display:none}
 summary:after{content:"";width:9px;height:9px;flex-shrink:0;border-bottom:2px solid;border-right:2px solid;transform:rotate(45deg);margin:0 3px 4px 0}
 details[open] summary:after{transform:rotate(225deg);margin-bottom:-4px}
 details[open] summary{background:#edf5f6;border-radius:0}
-.entry details li:last-child a{border-radius:0 0 15px 15px}
+h1,strong{font-family:CollectionDisplay,system-ui,sans-serif}
+.entry summary,.entry details a{color:var(--accent)}
+.entry details[open] summary{background:var(--paper)}
+.entry details ul{padding:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:8px}
+.entry details a{height:100%;border:1px solid #c8c9c4;border-radius:12px;padding:6px;gap:10px;font-size:1rem;color:var(--ink);font-weight:650;line-height:1.28}
+.entry details a:hover,.entry details a:focus-visible{background:var(--paper);border-color:var(--accent)}
+.entry details img{width:60px;height:48px;object-fit:contain;background:var(--paper);border-radius:7px;flex-shrink:0}
+.products details ul{grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr))}
+.products details img{width:46px}
+.products details a{font-size:0.94rem;gap:5px}
+.credits{max-width:1086px;margin:0 auto 24px;padding:0 14px;font-size:0.9rem}
+.credits summary{font-size:1rem;border:none;border-radius:10px;padding:8px 0}
+.credits li{margin:.5em 0;overflow-wrap:anywhere}
+.credits a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:560px){
+ .entry:not(.products) details ul{grid-template-columns:1fr}
+}
 .resume{color:white;background:var(--brand);border-radius:13px;font-weight:650;padding:13px 20px;margin:0 0 16px;text-decoration:none;flex-wrap:wrap}
 .resume[hidden]{display:none}
 .resume span{font-size:1rem;font-weight:500}
@@ -73,6 +89,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-off
  footer{gap:0 12px}.sheets{gap:10px}
 }
 </style>
+<!--FONT-->
 </head>
 <body id="site-top">
 <!--SITE_NAV-->
@@ -82,9 +99,10 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-off
 <!--CLASSES-->
 <!--CATALOGUE-->
 <footer><span>Version 2 · Sans compte</span>
-<a href="https://commons.wikimedia.org/wiki/File:MaisonCarr%C3%A9e.jpeg" rel="noreferrer">Maison Carrée · Danichou, domaine public</a>
+
 <span>Carte adaptée · IGN 2016, Licence ouverte</span></footer>
 </main>
+<!--CREDITS-->
 <script>
 // Lecture seule. La fiche vérifie à nouveau les questions avant la reprise.
 function updateResume(){
