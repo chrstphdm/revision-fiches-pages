@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exécute le parcours d'histoire dans Chrome, sans réseau ni dépendance npm."""
 from pathlib import Path
-import os, shutil, tempfile, subprocess, concurrent.futures
+import os, shutil, tempfile, subprocess, concurrent.futures, json, re, html as html_lib
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 
@@ -77,10 +77,7 @@ try {
  a(document.querySelector('.stats').textContent.includes('5/5'),'Score examen');
  a(JSON.stringify(state.stats)===saved,'Évaluation indépendante');
  home();mode='discover';selected=new Set(['monuments']);begin();fit();a(document.querySelector('.visual'),'Découverte imagée');
- Promise.all(Object.values(PHOTOS).map(p=>{
- const img=new Image();img.src=p.src;
- return img.decode().then(()=>a(img.naturalWidth===p.width&&img.naturalHeight===p.height,'Dimensions photo'));
- })).then(()=>{document.documentElement.dataset.browserCheck='ok'}).catch(e=>{document.documentElement.dataset.browserCheck='failed';document.body.append('TEST ERROR: '+e.message)});
+ document.documentElement.dataset.browserCheck='ok';
 } catch(e){document.documentElement.dataset.browserCheck='failed';document.body.append('TEST ERROR: '+e.message)}
 </script>
 """
@@ -89,11 +86,27 @@ with tempfile.TemporaryDirectory() as d:
     html=(ROOT/'fiches/ce2/histoire/antiquite.html').read_text()
     p.write_text(html.replace('</body>', TEST+'</body>'))
     for width,height in [(1024,768),(768,1024),(390,844)]:
-        cmd=[CHROME,'--headless','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-first-run',f'--window-size={width},{height}',f'--user-data-dir={d}/profile-{width}','--virtual-time-budget=5000','--dump-dom',p.as_uri()]
+        cmd=[CHROME,'--headless','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-first-run',f'--window-size={width},{height}',f'--user-data-dir={d}/profile-{width}','--dump-dom',p.as_uri()]
         result=subprocess.run(cmd,capture_output=True,text=True,timeout=60)
         if 'data-browser-check="ok"' not in result.stdout:
             print(result.stderr[-2000:]);print(result.stdout[-2000:]);raise SystemExit(f'Échec navigateur {width}x{height}')
         print(f'Parcours Antiquité {width}x{height} : OK')
+    # Load every embedded photo in one document. The load event waits for actual
+    # image transfers/decoding instead of racing headless virtual time.
+    media=json.loads(re.search(r'^const PHOTOS=(.*);$',html,re.M).group(1))
+    proof=Path(d)/'media.html'
+    tags=''.join(f'<img src="{photo["src"]}" data-width="{photo["width"]}" data-height="{photo["height"]}" alt="{html_lib.escape(key)}">' for key,photo in media.items())
+    proof.write_text('<!doctype html><html><body>'+tags+"""<script>
+window.addEventListener('load',()=>{
+ const images=[...document.images];
+ document.documentElement.dataset.photoCheck=images.length===19&&images.every(img=>img.complete&&img.naturalWidth===Number(img.dataset.width)&&img.naturalHeight===Number(img.dataset.height))?'ok':'failed';
+});
+</script></body></html>""")
+    cmd=[CHROME,'--headless','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-first-run',f'--user-data-dir={d}/photo-check','--dump-dom',proof.as_uri()]
+    result=subprocess.run(cmd,capture_output=True,text=True,timeout=60)
+    if 'data-photo-check="ok"' not in result.stdout:
+        raise SystemExit('Échec du décodage des photographies')
+    print('19 photographies décodées par Chrome : OK')
     # Traditional headless captures allow a visual review of actual rendered screens.
     screenshots=os.environ.get('SCREENSHOTS')
     if screenshots:
