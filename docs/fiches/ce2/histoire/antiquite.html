@@ -63,6 +63,30 @@ body{background:var(--bg)}main{max-width:1070px}header{padding:9px 0 15px;border
 @media(min-width:801px) and (orientation:landscape) and (max-height:820px){.correction-grid .document-photo figcaption{font-size:14px}.correction .correction-grid>.actions{margin-top:5px}}
 @media(max-width:800px) and (orientation:portrait){.correction-grid{grid-template-areas:"copy" "media" "advance";grid-template-rows:auto auto auto;row-gap:15px}.correction-grid>.actions{justify-content:stretch}.correction-grid>.actions .primary{flex:1}}
 @media(max-width:520px){.correction-grid{grid-template-areas:"copy" "media" "advance";grid-template-rows:auto auto auto}.correction-copy .document-observe{font-size:15px}}
+
+/* Compact the session chrome without removing the chronological orientation. */
+@media(orientation:landscape) and (max-height:820px){
+ body:has(.session-panel) header{padding:2px 0 7px;margin-bottom:8px}
+ body:has(.session-panel) header>div{display:flex;align-items:baseline;gap:12px}
+ body:has(.session-panel) h1{font-size:30px}
+ body:has(.session-panel) .heading-meta{margin-top:0;font-size:14px}
+ .session-panel .trail{padding:8px 11px;margin-bottom:11px}
+ .session-panel .trail li .medallion{width:34px;height:34px}
+ .session-panel .trail li svg{width:21px;height:21px}
+ .session-panel .trail ol:before{top:16px}
+ .session-panel .trail-title{margin-bottom:4px}
+ .session-panel .lesson-top{margin-bottom:3px}
+ .session-panel .progress{margin-bottom:9px}
+}
+@media(max-width:520px){
+ body:has(.session-panel) header{padding:3px 0 8px;margin-bottom:9px}
+ body:has(.session-panel) header>div{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+ body:has(.session-panel) h1{font-size:29px}
+ body:has(.session-panel) .heading-meta{margin-top:0;font-size:13px}
+ .session-panel .lesson-top{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:7px;align-items:center}
+ .session-panel .lesson-top .muted{font-size:14px}
+ .session-panel .lesson-top .secondary{font-size:12px;padding:7px 8px;min-height:44px}
+}
 </style></head>
 <body><main><header><div><h1>L’Antiquité</h1><span class="heading-meta">Histoire · CE2</span></div><a class="back" id="catalogue" href="../../../index.html">Toutes les fiches</a></header><div id="app"></div><p class="notice" id="storage-note"></p><noscript>Active JavaScript pour utiliser les exercices.</noscript></main>
 <script>
@@ -109,7 +133,7 @@ function answer(a){if(session.displayAnswer||session.mode==='discover'||session.
  else {persist();render();$('#feedback')?.focus({preventScroll:true})}}
 function finishQuestion(correct){const q=BY.get(session.ids[session.index]),first=correct&&session.attempts.length===1&&!session.hint;
  session.results.push({id:q.id,chosen:session.attempts[0]||null,correct,first});
- if(mode==='train')updateStats(q,first);session.displayAnswer=true;persist();render();$('#feedback')?.focus({preventScroll:true});$('#question')?.scrollIntoView({block:window.innerWidth<=800?'start':'nearest',behavior:'auto'});
+ if(mode==='train')updateStats(q,first);session.displayAnswer=true;persist();render();$('#feedback')?.focus({preventScroll:true});const heading=$('#question');if(heading){if(window.innerWidth<=800){window.scrollTo({top:heading.getBoundingClientRect().top+window.scrollY-12,behavior:'auto'})}else heading.scrollIntoView({block:'nearest',behavior:'auto'})}
 }
 function skip(){if(!session.displayAnswer)finishQuestion(false)}
 function next(){if(mode!=='discover'&&!session.displayAnswer)return;session.index++;session.attempts=[];session.options=[];session.hint=false;session.displayAnswer=false;if(session.index>=session.ids.length){screen='summary';session.done=true}else prepare();persist();render();focusQuestion()}
