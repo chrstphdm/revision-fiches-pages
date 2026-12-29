@@ -2,7 +2,7 @@
 
 Site : https://chrstphdm.github.io/revision-fiches-pages/
 
-Ce dépôt héberge exclusivement les fichiers HTML destinés à la publication, sans historique de développement ni documents scolaires. Les exercices sont autonomes; les résultats éventuellement mémorisés restent dans le navigateur. Les activités initiales sont des versions de test.
+Ce dépôt héberge exclusivement les fichiers HTML destinés à la publication, sans historique de développement ni documents scolaires. Les exercices sont autonomes; les résultats éventuellement mémorisés restent dans le navigateur. Le catalogue et les fiches portent la version majeure 2.
 
 ## GitHub Pages
 
@@ -22,6 +22,12 @@ Le manifeste vérifie que chaque fichier a été expressément approuvé et que 
 
 ## Thèmes et classes
 Une entrée du manifeste peut inclure `themes: [{id, title}]`. Le catalogue génère un lien `?theme=<id>` pour les exports qui reconnaissent ces valeurs. Les identifiants sont stables, uniques par activité et utilisent uniquement des lettres minuscules, chiffres et tirets. Les classes sont ordonnées de CP à Terminale; seuls les contenus effectivement présents figurent au catalogue.
+
+## Accueil illustré
+
+Le gabarit `scripts/accueil.html` et les schémas de calcul sont intégrés dans le catalogue généré. Les entrées peuvent définir une invitation et une illustration. La carte et la photo sont reprises à partir des exports approuvés, avec leurs crédits. Une nouvelle image nécessite de vérifier sa licence et son empreinte dans le générateur.
+
+La clé facultative `resumeKey` désigne la sauvegarde locale de l’Antiquité classique. Le sommaire n’écrit rien dans le stockage. Sur le Web, après une interruption, le lien ouvre la fiche avec un fragment de reprise indiquant uniquement le mode. La fiche vérifie à nouveau la séance. Depuis un fichier local, le stockage peut varier selon le navigateur et la reprise se fait depuis la fiche elle-même.
 
 ## Recette de la V2
 

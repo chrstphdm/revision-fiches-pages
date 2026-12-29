@@ -1,0 +1,11 @@
+<svg viewBox="0 0 160 126" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g stroke="#c5d5ec" stroke-width="1">
+    <path d="M0 15H160M0 47H160M0 79H160M0 111H160M16 0V126M48 0V126M80 0V126M112 0V126M144 0V126"/>
+  </g>
+  <g fill="#294981" font-family="system-ui,sans-serif" font-weight="700" font-size="27" text-anchor="middle">
+    <text x="64" y="40">1</text><text x="96" y="40">2</text><text x="128" y="40">3</text>
+    <text x="96" y="72">4</text><text x="128" y="72">5</text>
+  </g>
+  <path d="M32 54V70M24 62H40M20 79H141" stroke="#294981" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="117" y="85" width="22" height="22" rx="4" fill="#ffda86" stroke="#986423" stroke-width="1.5"/>
+</svg>

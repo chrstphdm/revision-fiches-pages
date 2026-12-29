@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Construit uniquement le catalogue des exports vérifiés et inscrit au manifeste."""
 import argparse
+import base64
 import hashlib
 import html
 import json
@@ -12,6 +13,33 @@ from collections import defaultdict
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / 'docs'
 LEVELS = ['CP','CE1','CE2','CM1','CM2','6e','5e','4e','3e','2de','1re','Terminale']
+
+# Les vignettes réutilisent les octets déjà publiés dans les exports approuvés.
+DOCUMENTS = {
+    'atlas': 'cd71e6edea3f261d74dbed534294c34e9b3a7d7af206593c65ac1d7b1650af41',
+    'temple': '3dcff8ab56297060d005b0705bdfd06bd8f0aa84ffe93a5bfc642749cb12232c',
+}
+
+def illustration(entry):
+    kind = entry.get('preview')
+    if kind in DOCUMENTS:
+        content = (DOCS / entry['path']).read_text(encoding='utf-8')
+        for image in re.finditer(r'data:image/webp;base64,([A-Za-z0-9+/=]+)', content):
+            if hashlib.sha256(base64.b64decode(image[1])).hexdigest() == DOCUMENTS[kind]:
+                if kind == 'atlas':
+                    # Même projection et mêmes huit villes que la fiche de géographie.
+                    cities = [(329.82,108.64),(302.61,213),(511.3,223.47),(36.54,225.41),
+                              (402.06,392.57),(179.14,443.9),(261.78,518.87),(428.86,535.63)]
+                    points = ''.join(f'<circle cx="{x}" cy="{y}" r="14"/>' for x,y in cities)
+                    return (f'<svg viewBox="0 0 567.37 615.12" fill="#a0372a">'
+                            f'<image href="{image[0]}" width="567.37" height="615.12"/>{points}</svg>')
+                return f'<img alt="" src="{image[0]}">'
+        raise ValueError(f'Illustration absente de la fiche {kind}')
+    if kind == 'operation':
+        return (ROOT / 'scripts/operation.svg').read_text(encoding='utf-8')
+    if kind == 'products':
+        return (ROOT / 'scripts/groupes.svg').read_text(encoding='utf-8')
+    return html.escape(entry.get('mark', ''))
 
 def build():
     manifest = json.loads((ROOT / 'publications.json').read_text(encoding='utf-8'))
@@ -50,42 +78,30 @@ def build():
     sections=[]
     anchors=[]
     for level in sorted(groups, key=lambda x:(LEVELS.index(x) if x in LEVELS else 99,x)):
-        subjects=[]
+        rows=[]
         for subject, entries in sorted(groups[level].items()):
-            rows=[]
             for e in entries:
                 href = esc(e["path"], quote=True)
                 themes = e.get("themes", [])
-                links = "".join(f'<li><a class="theme-link" href="{href}?theme={quote(t["id"])}">{esc(t["title"])} <span aria-hidden="true">→</span></a></li>' for t in themes)
-                theme_nav = ('<ul class="theme-list" aria-label="Thèmes de '+esc(e["title"],quote=True)+'">'+links+'</ul>') if links else ''
-                if len(themes) > 5:
-                    theme_nav = '<details class="theme-more"><summary>Choisir un thème ('+str(len(themes))+')</summary>'+theme_nav+'</details>'
-                rows.append(f'<li class="entry"><a class="activity" href="{href}"><span class="sample" aria-hidden="true">{esc(e["mark"])}</span><span class="detail"><strong>{esc(e["title"])}</strong><span>{esc(e["description"])}</span></span><span class="arrow" aria-hidden="true">→</span></a>{theme_nav}</li>')
-            subjects.append(f'<section class="subject"><h3>{esc(subject)}</h3><ul>{"".join(rows)}</ul></section>')
+                links = "".join(f'<li><a href="{href}?theme={quote(t["id"])}">{esc(t["title"])}</a></li>' for t in themes)
+                theme_nav = ''
+                if links:
+                    theme_nav = (f'<details><summary>Choisir un thème ({len(themes)})'
+                                 f'<span class="sr"> pour {esc(e["title"])}</span></summary><ul>{links}</ul></details>')
+                key = esc(e.get('resumeKey',''), quote=True)
+                preview = esc(e.get('preview',''), quote=True)
+                rows.append(f"""<li class="entry {preview}">
+<a class="activity" href="{href}" data-resume="{key}">
+<span class="sample" aria-hidden="true">{illustration(e)}</span>
+<span class="detail"><span class="subject">{esc(subject)}</span>
+<strong>{esc(e['title'])}</strong><span class="intro">{esc(e.get('invitation',e['description']))}</span></span>
+</a>{theme_nav}</li>""")
         slug = re.sub(r'[^a-z0-9-]', '-', level.lower())
         anchors.append(f'<a href="#classe-{slug}">{esc(level)}</a>')
-        sections.append(f'<section class="level" id="classe-{slug}"><h2>{esc(level)}</h2>{"".join(subjects)}</section>')
-    return TEMPLATE.replace('<!--CLASSES-->', '<nav class="classes" aria-label="Classes">'+''.join(anchors)+'</nav>' if len(anchors) > 1 else '').replace('<!--CATALOGUE-->', ''.join(sections) or '<p>Aucune fiche disponible pour le moment.</p>')
-
-TEMPLATE = """<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Fiches de révision interactives par classe, matière et thème."><title>Mes fiches de révision</title>
-<style>
-:root{color-scheme:light;--bg:#edf3f4;--ink:#193947;--brand:#17546a;--muted:#46636c;--line:#c1d1d6;--surface:#fff;--focus:#a66012}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}main{max-width:920px;margin:auto;padding:clamp(20px,5vw,56px) clamp(16px,4vw,36px) 48px}header{padding-bottom:25px;border-bottom:1px solid var(--line);margin-bottom:30px}
-h1{font-size:clamp(32px,5vw,48px);line-height:1.12;letter-spacing:-.03em;margin:0 0 12px;text-wrap:balance}header p{text-wrap:balance;max-width:55ch;margin:0;color:var(--muted)}
-h2{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:0 0 14px}h3{font-size:18px;color:var(--muted);margin:0 0 10px}.level+.level{margin-top:32px}.subject+.subject{margin-top:22px}
-ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}.activity{display:grid;grid-template-columns:104px minmax(0,1fr) 24px;align-items:center;gap:18px;min-height:100px;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:16px;color:inherit;text-decoration:none}
-.classes{display:flex;flex-wrap:wrap;gap:8px;margin:-12px 0 24px}.classes a{display:inline-flex;align-items:center;min-height:48px;padding:8px 18px;border-radius:10px;border:1px solid var(--line);font-size:17px;font-weight:700;color:var(--brand);background:#fff;text-decoration:none}.level{scroll-margin:20px}.entry{min-width:0}.theme-more summary{min-height:48px;display:flex;align-items:center;color:var(--brand);font-weight:650;padding:8px 14px;cursor:pointer}.theme-more summary::before{content:"+ ";margin-right:8px}.theme-more[open] summary::before{content:"− "}.theme-list{gap:0;margin:6px 6px 14px 14px;border-left:2px solid var(--line);padding-left:12px}.theme-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:6px 12px;color:var(--brand);font-weight:600;text-decoration:none;line-height:1.3}.theme-link:hover{text-decoration:underline;text-underline-offset:3px}.sample{display:grid;place-items:center;min-height:66px;background:#e7f2f4;border-radius:10px;font-size:22px;font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:normal;text-align:center;padding:6px;overflow-wrap:anywhere}.detail{display:grid;gap:3px;min-width:0}.detail strong{font-size:21px;line-height:1.25;color:var(--brand)}.detail span{font-size:16px;color:var(--muted)}.arrow{font-size:24px;color:var(--brand);text-align:right}
-a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}::selection{background:#c9e5e8;color:var(--ink)}@media(hover:hover){.activity:hover{border-color:var(--brand);background:#f9fcfc}}.activity:active{background:#e7f2f4}
-footer{margin-top:36px;border-top:1px solid var(--line);padding-top:18px;font-size:14px;color:var(--muted)}
-@media(max-width:480px){main{padding:24px 14px 36px}.activity{grid-template-columns:72px minmax(0,1fr) 18px;gap:10px;padding:12px}.sample{font-size:16px;min-height:60px}.detail strong{font-size:18px}.detail span{font-size:15px}.arrow{font-size:20px}}
-</style></head>
-<body><main><header><h1>Mes fiches de révision</h1><p>Choisis une fiche, puis un mode de révision.</p></header>
-<!--CLASSES-->
-<!--CATALOGUE-->
-<footer>Versions de test · Sans compte ni collecte de résultats.</footer></main></body></html>
-"""
+        sections.append(f'<section class="level" id="classe-{slug}"><h2>{esc(level)}</h2><ul class="sheets">{"".join(rows)}</ul></section>')
+    template = (ROOT / 'scripts/accueil.html').read_text(encoding='utf-8')
+    navigation = '<nav aria-label="Classes">'+''.join(anchors)+'</nav>' if len(anchors)>1 else ''
+    return template.replace('<!--CLASSES-->',navigation).replace('<!--CATALOGUE-->', ''.join(sections) or '<p>Aucune fiche disponible pour le moment.</p>')
 
 if __name__ == '__main__':
     parser=argparse.ArgumentParser()

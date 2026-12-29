@@ -1,0 +1,11 @@
+<svg viewBox="0 0 160 126" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="cinq">
+      <rect x="-4" y="-4" width="134" height="32" fill="#fff" stroke="#9eb4d9" stroke-width="1.5" rx="16"/>
+      <circle cx="13" cy="12" r="9"/><circle cx="38" cy="12" r="9"/><circle cx="63" cy="12" r="9"/><circle cx="88" cy="12" r="9"/><circle cx="113" cy="12" r="9"/>
+    </g>
+  </defs>
+  <use href="#cinq" x="17" y="13" fill="#3657a1"/>
+  <use href="#cinq" x="17" y="51" fill="#15796b"/>
+  <use href="#cinq" x="17" y="89" fill="#d28724"/>
+</svg>

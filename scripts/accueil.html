@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Fiches de révision interactives par classe, matière et thème.">
+<title>Mes fiches de révision · V2</title>
+<style>
+:root{color-scheme:light;--bg:#edf3f4;--ink:#193947;--brand:#17546a;--muted:#46636c;--line:#c1d1d6;--focus:#a66012}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+main{width:min(100%,1150px);padding:36px 32px 22px;margin:auto}
+header,.brand,footer,.resume,summary,nav{display:flex;align-items:center;gap:12px}
+header,footer,.resume,summary{justify-content:space-between}
+.brand{font-size:1.125rem;font-weight:700}
+.brand svg{width:42px}
+h1{font-size:2.375rem;line-height:1.13;letter-spacing:-.03em;margin:24px 0;text-wrap:balance}
+h2{font-size:1.25rem;margin:16px 0}
+.level:only-of-type h2{margin:0;background:white;border:1px solid var(--line);border-radius:12px;font-size:1.0625rem;padding:6px 15px}
+main{position:relative}
+.level:only-of-type h2{position:absolute;top:36px;right:32px}
+a{color:var(--brand);text-underline-offset:.18em}
+ul{list-style:none;padding:0;margin:0}
+nav a,.entry details a,footer a,summary{display:flex;align-items:center;min-height:48px}
+.entry details a{padding:7px 20px;text-decoration:none;border-top:1px solid #dfe8eb;font-weight:550}
+.sheets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px}
+.entry{--accent:var(--brand);--paper:#edf3f4;--art:35%;background:white;border:1px solid var(--line);border-radius:16px;min-width:0;overflow-wrap:anywhere}
+.atlas{--accent:#146654;--paper:#dcefeb}
+.temple{--accent:#9a3827;--paper:#f8eadd}
+.operation,.products{--accent:#304f95;--paper:#e9f0fd}
+.activity{display:grid;grid-template-columns:var(--art) 1fr;align-items:stretch;color:var(--ink);text-decoration:none;border-radius:15px 15px 0 0;min-height:156px}
+.sample{min-width:0;display:grid;place-items:center;position:relative;background:var(--paper);border-radius:15px 0 0 0;overflow:hidden}
+.sample>*{position:absolute;width:100%;height:100%;object-fit:contain}
+.detail{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:15px 18px;min-width:0}
+.subject{color:var(--accent);font-weight:700;font-size:.95rem;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.subject::after{content:"";width:16px;height:16px;flex-shrink:0;background:currentColor;clip-path:polygon(0 43%,73% 43%,42% 12%,52% 2%,100% 50%,52% 98%,42% 88%,73% 57%,0 57%)}
+strong{font-size:1.45rem;letter-spacing:-.018em;line-height:1.15;text-wrap:balance}
+.intro{color:var(--muted);font-size:1rem;line-height:1.32;text-wrap:balance}
+summary{border-top:1px solid #d9e3e7;padding:8px 18px;cursor:pointer;list-style:none;color:var(--brand);font-weight:650;font-size:1rem;border-radius:0 0 15px 15px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:9px;height:9px;flex-shrink:0;border-bottom:2px solid;border-right:2px solid;transform:rotate(45deg);margin:0 3px 4px 0}
+details[open] summary:after{transform:rotate(225deg);margin-bottom:-4px}
+details[open] summary{background:#edf5f6;border-radius:0}
+.entry details li:last-child a{border-radius:0 0 15px 15px}
+.resume{color:white;background:var(--brand);border-radius:13px;font-weight:650;padding:13px 20px;margin:0 0 16px;text-decoration:none;flex-wrap:wrap}
+.resume[hidden]{display:none}
+.resume span{font-size:1rem;font-weight:500}
+footer{padding-top:18px;color:var(--muted);font-size:.875rem;flex-wrap:wrap}
+footer a{color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px;position:relative;z-index:1}
+::selection{background:#c9e5e8;color:var(--ink)}
+@media(hover:hover){
+ .activity:hover strong,summary:hover,.entry details a:hover,.resume:hover{text-decoration:underline;text-underline-offset:.2em}
+ .entry:has(.activity:hover){border-color:var(--accent)}
+}
+@media(min-width:901px) and (max-height:820px){
+ main{padding-block:18px 10px}.level:only-of-type h2{top:18px}h1{margin:15px 0;font-size:2.1rem}
+ .activity{min-height:162px}.sheets{gap:14px}footer{padding-top:8px}
+}
+@media(max-width:900px){
+ main{max-width:740px;padding:24px}.level:only-of-type h2{top:24px;right:24px}
+ .sheets{grid-template-columns:minmax(0,1fr);gap:12px}
+ h1{font-size:2rem;margin:16px 0}
+ .activity{min-height:122px;grid-template-columns:25% 1fr}
+ .detail{padding:10px 18px}
+ footer{padding-top:6px}
+}
+@media(max-width:560px){
+ main{padding:16px 12px}.level:only-of-type h2{top:16px;right:12px;font-size:.9375rem;padding:5px 9px}
+ header{padding-right:60px}.brand{gap:7px;font-size:1rem}.brand svg{width:32px}
+ h1{font-size:1.55rem;margin:15px 0}
+ .activity{grid-template-columns:30% 1fr;min-height:94px}
+ .intro{display:none}.detail{padding:10px 12px}.subject{font-size:.875rem}strong{font-size:1.2rem}
+ summary{font-size:.97rem;padding:7px 14px}.resume{padding:11px 14px;gap:3px;margin-bottom:12px}
+ footer{gap:0 12px}.sheets{gap:10px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">
+<svg viewBox="0 0 48 40" fill="none" stroke="#17546a" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true">
+<path fill="#fff" d="M3 6q10-4 21 3 11-7 21-3v28q-10-4-21 2-11-6-21-2z"/>
+<path d="M24 9v27M9 14q4-1 10 2M9 21q4-1 10 2" stroke-linecap="round"/>
+<path fill="#e9b64a" stroke="none" d="M31 7l8-2v18l-4-3-4 5z"/>
+</svg>Mes fiches de révision</div></header>
+<h1>On révise quoi aujourd’hui ?</h1>
+<a class="resume" id="resume" hidden>Reprendre ma séance<span></span></a>
+<!--CLASSES-->
+<!--CATALOGUE-->
+<footer><span>Version 2 · Sans compte</span>
+<a href="https://commons.wikimedia.org/wiki/File:MaisonCarr%C3%A9e.jpeg" rel="noreferrer">Maison Carrée · Danichou, domaine public</a>
+<span>Carte adaptée · IGN 2016, Licence ouverte</span></footer>
+</main>
+<script>
+// Lecture seule. La fiche vérifie à nouveau les questions avant la reprise.
+function updateResume(){
+  const link=document.getElementById('resume');
+  link.hidden=true;
+  link.removeAttribute('href');
+  if(location.protocol==='file:')return;
+  for(const entry of document.querySelectorAll('a.activity[data-resume]:not([data-resume=""])')){
+    try{
+      const data=JSON.parse(localStorage.getItem(entry.dataset.resume));
+      if(!data?.sessions||!data.settings||!data.stats)continue;
+      const modes=['train','discover','exam'];
+      const preferred=modes.indexOf(data.settings.mode);
+      if(preferred>0)modes.unshift(...modes.splice(preferred,1));
+      for(const mode of modes){
+        const s=data.sessions[mode];
+        if(!s||s.mode!==mode||s.done||!Array.isArray(s.ids)||!Array.isArray(s.results)
+          ||!Number.isInteger(s.index)||s.index<0||s.index>=s.ids.length)continue;
+        link.href=entry.href+'#reprendre-'+mode;
+        link.querySelector('span').textContent=entry.querySelector('strong').textContent+' · '+(mode==='discover'?'Notion':'Question')+' '+(s.index+1)+' sur '+s.ids.length;
+        link.hidden=false;
+        return;
+      }
+    }catch{ /* Le catalogue reste accessible si le stockage est indisponible. */ }
+  }
+}
+window.addEventListener('pageshow',updateResume);
+window.addEventListener('storage',updateResume);
+</script>
+</body></html>
