@@ -304,7 +304,107 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 -->
 </head>
-<body><main><header><div><span class="subject-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16 24 6l16 10H8ZM12 20h24M14 20v17M24 20v17M34 20v17M10 38h28M7 43h34"/></svg></span><div><h1>L’Antiquité</h1><span class="heading-meta">Histoire · CE2</span></div></div><a class="back" id="catalogue" href="../index.html">Toutes les fiches</a></header><div id="app"></div><p class="notice" id="storage-note"></p><noscript>Active JavaScript pour utiliser les exercices.</noscript></main>
+<body><style>
+html{scroll-padding-top:var(--site-bar,0px)}
+#site-nav{position:sticky;top:0;z-index:100;display:block;margin:0;padding:env(safe-area-inset-top,0px) 0 0;background:#fff;color:#17546a;border-bottom:1px solid #c1d1d6;font:650 1rem/1.3 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:left}
+#site-nav[hidden],#site-nav [hidden]{display:none!important}
+#site-nav .site-row{max-width:1150px;margin:auto;padding:3px max(12px,env(safe-area-inset-left)) 3px max(12px,env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative}
+#site-nav :is(a,button,[aria-current]){box-sizing:border-box;display:flex;align-items:center;gap:9px;min-height:48px;padding:8px 13px;margin:0;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;letter-spacing:normal;text-decoration:none;touch-action:manipulation;cursor:pointer;box-shadow:none}
+#site-nav svg{width:21px;height:21px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#site-nav .site-name{color:#193947;font-size:1rem;font-weight:700;display:flex;align-items:center;gap:8px;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+#site-nav .site-name svg{width:32px;height:30px;stroke:#17546a}
+#site-nav .site-name svg path:last-child{stroke:none}
+#site-nav #site-toggle{background:#e7f2f4}
+#site-nav #site-toggle[aria-expanded=true]{background:#17546a;color:white}
+#site-nav button svg:last-child{width:16px}
+#site-nav button[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+#site-nav [aria-current]{background:#e7f2f4}#site-nav span[aria-current]{cursor:default}
+#site-nav :focus-visible{outline:3px solid #a66012;outline-offset:1px}
+#site-nav :is(a,button[aria-expanded=false]):active{background:#d0e7eb}
+#site-nav .site-list{position:absolute;right:max(12px,env(safe-area-inset-right));top:calc(100% + 6px);width:min(21rem,92%);max-height:calc(100vh - var(--site-bar) - 22px);max-height:calc(100dvh - var(--site-bar) - 22px);overflow:auto;overscroll-behavior:contain;background:white;padding:7px;border:1px solid #aabec3;border-radius:14px;box-shadow:0 10px 24px #19394722;overflow-wrap:anywhere}
+#site-nav .site-list>*{justify-content:space-between}
+#site-nav .site-list svg{width:17px}
+#site-nav .site-shade{position:fixed;inset:var(--site-bar) 0 0;background:#19394724;touch-action:none}
+@media(hover:hover){#site-nav a:hover,#site-nav button[aria-expanded=false]:hover{background:#d7ebef}}
+@media(max-width:44rem){#site-nav .site-name{display:none}}
+@media(max-width:380px){#site-nav :is(a,button,[aria-current]){gap:6px;padding:7px 9px}}
+@media(prefers-reduced-motion:no-preference){
+ #site-nav .site-list{animation:site-open .15s ease-out}
+ @keyframes site-open{from{opacity:0;transform:translateY(-5px)}}
+}
+</style>
+<nav id="site-nav" aria-label="Navigation principale">
+ <div class="site-row">
+  <a id="catalogue" href="../index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3z"/></svg>Accueil</a>
+  <span class="site-name"><svg viewBox="0 0 48 40" fill="none" stroke="#17546a" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true">
+<path fill="#fff" d="M3 6q10-4 21 3 11-7 21-3v28q-10-4-21 2-11-6-21-2z"/>
+<path d="M24 9v27M9 14q4-1 10 2M9 21q4-1 10 2" stroke-linecap="round"/>
+<path fill="#e9b64a" stroke="none" d="M31 7l8-2v18l-4-3-4 5z"/>
+</svg>Mes fiches de révision</span>
+  <button type="button" aria-expanded="false" aria-controls="site-sheets" id="site-toggle">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+   Mes fiches
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+  </button>
+  <div class="site-shade" hidden></div>
+  <div id="site-sheets" class="site-list" hidden><a href="../fiches/ce2/geographie/geographie.html">Mon atlas de France<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a><a href="../fiches/ce2/histoire/antiquite.html">L’Antiquité<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a><a href="../fiches/ce2/mathematiques/calcul-pose.html">Calcul posé<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a><a href="../fiches/ce2/mathematiques/tables-de-multiplication.html">Tables de multiplication<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a></div>
+ </div>
+</nav>
+<script data-site-navigation>
+(()=>{
+ const bar=document.getElementById('site-nav');
+ const toggle=document.getElementById('site-toggle');
+ const list=document.getElementById('site-sheets');
+ const shade=bar.querySelector('.site-shade');
+ if(!list.children.length)toggle.hidden=true;
+ // A single HTML file may have been taken out of its folder.
+ if(location.protocol==='file:'){
+  if(bar.querySelector('#catalogue')&&!new URLSearchParams(location.search).has('sommaire')){
+   bar.hidden=true;return;
+  }
+  document.addEventListener('DOMContentLoaded',()=>{
+   for(const a of document.querySelectorAll('a[href]')){
+    if(a.protocol!=='file:'||!a.pathname.endsWith('.html')||a.id==='catalogue'||a.hash==='#site-top')continue;
+    const url=new URL(a.href);url.searchParams.set('sommaire','1');a.href=url.href;
+   }
+  });
+ }
+ const size=()=>document.documentElement.style.setProperty('--site-bar',bar.offsetHeight+'px');
+ size();
+ if(window.ResizeObserver)new ResizeObserver(size).observe(bar);
+ function setOpen(open,refocus=false){
+  if(open&&list.hidden)document.dispatchEvent(new Event('revision:menu'));
+  list.hidden=shade.hidden=!open;
+  toggle.setAttribute('aria-expanded',String(open));
+  if(refocus)toggle.focus({preventScroll:true});
+ }
+ toggle.addEventListener('click',()=>setOpen(list.hidden));
+ shade.addEventListener('click',()=>setOpen(false,true));
+ bar.addEventListener('keydown',e=>{
+  // The keyboard of the exercise must not also handle navigation keystrokes.
+  e.stopPropagation();
+  if(e.key==='Escape'&&!list.hidden){e.preventDefault();setOpen(false,true)}
+  if(e.key==='ArrowDown'&&e.target===toggle){
+   e.preventDefault();setOpen(true);list.querySelector('a')?.focus();
+  }
+ });
+ document.addEventListener('focusin',e=>{if(!bar.contains(e.target))setOpen(false)});
+ window.addEventListener('pageshow',()=>setOpen(false));
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!list.hidden)setOpen(false,true);
+ });
+ bar.addEventListener('click',e=>{
+  const link=e.target.closest('a');
+  if(!link||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  if(!document.dispatchEvent(new Event('revision:leave',{cancelable:true}))&&
+     !window.confirm('Quitter la fiche ? Tu ne pourras pas reprendre cette séance.')){
+   e.preventDefault();setOpen(false);(link.id==='catalogue'?link:toggle).focus({preventScroll:true});return;
+  }
+  setOpen(false);
+ });
+})();
+</script>
+<main><header><div><span class="subject-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16 24 6l16 10H8ZM12 20h24M14 20v17M24 20v17M34 20v17M10 38h28M7 43h34"/></svg></span><div><h1>L’Antiquité</h1><span class="heading-meta">Histoire · CE2</span></div></div></header><div id="app"></div><p class="notice" id="storage-note"></p><noscript>Active JavaScript pour utiliser les exercices.</noscript></main>
 <script>
 'use strict';
 const Q=[{"id":"ecriture-1","theme":"ecriture","topic":"La naissance de l’écriture","prompt":"Pourquoi commence-t-on à parler d’Antiquité ?","answer":"Parce que les humains inventent l’écriture","options":["Parce que les humains inventent l’écriture","Parce que les outils apparaissent","Parce que les villes disparaissent"],"explanation":"Les traces écrites permettent de conserver et transmettre des informations.","visual":"timeline","promptVisual":false,"photo":"early"},{"id":"ecriture-2","theme":"ecriture","topic":"La naissance de l’écriture","prompt":"Vers quelle date trouve-t-on les premières écritures en Mésopotamie ?","answer":"Vers 3300 av. J.-C.","options":["Vers 3300 av. J.-C.","Vers 1000 av. J.-C.","Vers 52 av. J.-C."],"explanation":"Les premiers documents écrits datent d’environ 3300 av. J.-C. On retient souvent, au CE2, autour de 3000 av. J.-C.","visual":"timeline","promptVisual":false,"photo":"early"},{"id":"ecriture-3","theme":"ecriture","topic":"La naissance de l’écriture","prompt":"Sur quel matériau les Sumériens inscrivaient-ils des signes ?","answer":"L’argile","options":["L’argile","Le verre","Le plastique"],"explanation":"Une tablette d’argile humide garde l’empreinte des signes. En séchant, elle devient dure.","visual":"clay","promptVisual":false,"photo":"clay"},{"id":"ecriture-4","theme":"ecriture","topic":"La naissance de l’écriture","prompt":"Dans quel pays ancien utilisait-on des signes appelés hiéroglyphes ?","answer":"L’Égypte","options":["L’Égypte","La Gaule","Rome"],"explanation":"Les Égyptiens inscrivaient des hiéroglyphes sur des monuments et d’autres supports.","visual":"egypt","promptVisual":false,"photo":"egypt"},{"id":"ecriture-5","theme":"ecriture","topic":"La naissance de l’écriture","prompt":"Comment nomme-t-on l’écriture ancienne de l’Égypte ?","answer":"Les hiéroglyphes","options":["Les hiéroglyphes","Les chiffres romains","L’alphabet latin"],"explanation":"Les hiéroglyphes sont des signes qui peuvent représenter des sons, des idées ou des mots.","visual":"egypt","promptVisual":false,"photo":"egypt"},{"id":"ecriture-6","theme":"ecriture","topic":"La naissance de l’écriture","prompt":"Quel peuple a mis au point un alphabet de 22 consonnes ?","answer":"Les Phéniciens","options":["Les Phéniciens","Les Gaulois","Les Romains"],"explanation":"L’alphabet phénicien a influencé d’autres écritures, notamment l’alphabet grec.","visual":"alphabet","promptVisual":false,"photo":"phoenician"},{"id":"ecriture-7","theme":"ecriture","topic":"La naissance de l’écriture","prompt":"Quel alphabet a influencé celui que nous utilisons en français ?","answer":"L’alphabet grec","options":["L’alphabet grec","Le code Morse","Les hiéroglyphes uniquement"],"explanation":"Les lettres ont évolué au fil du temps. Le grec a influencé, par des étapes intermédiaires, l’alphabet latin.","visual":"alphabet","promptVisual":false,"photo":"greek"},{"id":"gaulois-1","theme":"gaulois","topic":"Les Gaulois","prompt":"Comment nomme-t-on le territoire des peuples gaulois ?","answer":"La Gaule","options":["La Gaule","L’Égypte","La Mésopotamie"],"explanation":"La Gaule désignait un territoire plus vaste que la France actuelle.","visual":"gaul","promptVisual":false},{"id":"gaulois-2","theme":"gaulois","topic":"Les Gaulois","prompt":"Comment les Gaulois étaient-ils organisés ?","answer":"En plusieurs peuples","options":["En plusieurs peuples","En un seul village","En un seul royaume"],"explanation":"Chaque peuple possédait son territoire et ses chefs.","visual":"gaul","promptVisual":false},{"id":"gaulois-3","theme":"gaulois","topic":"Les Gaulois","prompt":"Quel nom donne-t-on à une agglomération gauloise fortifiée ?","answer":"Un oppidum","options":["Un oppidum","Un aqueduc","Un forum"],"explanation":"Un oppidum est une agglomération protégée par des remparts, souvent située en hauteur.","visual":"oppidum","promptVisual":false,"photo":"oppidum"},{"id":"gaulois-4","theme":"gaulois","topic":"Les Gaulois","prompt":"Pourquoi construit-on des remparts autour d’un oppidum ?","answer":"Pour protéger les habitants","options":["Pour protéger les habitants","Pour acheminer l’eau","Pour présenter des spectacles"],"explanation":"Les remparts sont des obstacles qui protègent l’agglomération.","visual":"oppidum","promptVisual":false,"photo":"oppidum"},{"id":"gaulois-5","theme":"gaulois","topic":"Les Gaulois","prompt":"Quels métiers pratiquait-on en Gaule ?","answer":"Agriculture et artisanat","options":["Agriculture et artisanat","Pilotage d’avions","Fabrication d’ordinateurs"],"explanation":"On cultivait les terres ; des artisans fabriquaient aussi poteries, tissus et objets en métal.","visual":"craft","promptVisual":false,"photo":"craft"},{"id":"gaulois-6","theme":"gaulois","topic":"Les Gaulois","prompt":"Quel chef gaulois rassemble plusieurs peuples face à Rome ?","answer":"Vercingétorix","options":["Vercingétorix","Jules César","Un pharaon"],"explanation":"Vercingétorix était un chef arverne qui a organisé la résistance à la conquête romaine.","visual":"leaders","promptVisual":false,"photo":"vercingetorix"},{"id":"conquete-1","theme":"conquete","topic":"La conquête romaine","prompt":"Quel général romain a mené la conquête de la Gaule ?","answer":"Jules César","options":["Jules César","Vercingétorix","Un pharaon"],"explanation":"Jules César était le général romain qui conquit la Gaule.","visual":"leaders","promptVisual":false,"photo":"caesar"},{"id":"conquete-2","theme":"conquete","topic":"La conquête romaine","prompt":"Quelle cité est à l’origine de la puissance romaine ?","answer":"Rome","options":["Rome","Paris","Athènes"],"explanation":"Rome est une ville d’Italie, centre d’une puissance qui s’étend autour de la Méditerranée.","visual":"rome","promptVisual":false,"photo":"rome"},{"id":"conquete-3","theme":"conquete","topic":"La conquête romaine","prompt":"En quelle année a lieu la victoire des Gaulois à Gergovie ?","answer":"52 av. J.-C.","options":["52 av. J.-C.","3300 av. J.-C.","1000 av. J.-C."],"explanation":"Gergovie et Alésia se déroulent la même année : 52 avant Jésus-Christ.","visual":"battles","promptVisual":false},{"id":"conquete-4","theme":"conquete","topic":"La conquête romaine","prompt":"Qui gagne à Gergovie ?","answer":"Les Gaulois de Vercingétorix","options":["Les Gaulois de Vercingétorix","Les Romains de César","Les Égyptiens"],"explanation":"Vercingétorix remporte une victoire à Gergovie.","visual":"battles","promptVisual":false,"photo":"vercingetorix"},{"id":"conquete-5","theme":"conquete","topic":"La conquête romaine","prompt":"Dans quel lieu Vercingétorix finit-il par se rendre ?","answer":"Alésia","options":["Alésia","Gergovie","Rome"],"explanation":"Après Gergovie, les Romains assiègent Alésia. Vercingétorix se rend.","visual":"battles","promptVisual":false},{"id":"conquete-6","theme":"conquete","topic":"La conquête romaine","prompt":"En quelle année a lieu la défaite gauloise à Alésia ?","answer":"52 av. J.-C.","options":["52 av. J.-C.","476 apr. J.-C.","3000 av. J.-C."],"explanation":"La victoire à Gergovie précède la défaite d’Alésia, dans la même année.","visual":"battles","promptVisual":false},{"id":"conquete-7","theme":"conquete","topic":"La conquête romaine","prompt":"Quel événement se produit en premier ?","answer":"La victoire de Gergovie","options":["La victoire de Gergovie","La défaite d’Alésia","La vie gallo-romaine après la conquête"],"explanation":"On place Gergovie avant Alésia sur la frise.","visual":"battles","promptVisual":false},{"id":"conquete-8","theme":"conquete","topic":"La conquête romaine","prompt":"Comment nomme-t-on les habitants dont les cultures gauloise et romaine se mêlent ?","answer":"Les Gallo-Romains","options":["Les Gallo-Romains","Les Sumériens","Les Phéniciens"],"explanation":"Après la conquête, les cultures gauloise et romaine se mêlent progressivement.","visual":"gallo","promptVisual":false,"photo":"gallo"},{"id":"monuments-1","theme":"monuments","topic":"La ville et les monuments","prompt":"Quel type de monument vois-tu sur cette photo ?","answer":"Le théâtre","options":["Le théâtre","Le temple","L’aqueduc"],"explanation":"Au théâtre, les spectateurs s’installent dans des gradins souvent en demi-cercle.","visual":"theatre","promptVisual":true,"photo":"theatre"},{"id":"monuments-2","theme":"monuments","topic":"La ville et les monuments","prompt":"Quel type de monument vois-tu sur cette photo ?","answer":"Le temple","options":["Le temple","Les thermes","Le forum"],"explanation":"Le temple est un lieu consacré au culte des dieux.","visual":"temple","promptVisual":true,"photo":"temple"},{"id":"monuments-3","theme":"monuments","topic":"La ville et les monuments","prompt":"Quel type de monument vois-tu sur cette photo ?","answer":"L’arc de triomphe","options":["L’arc de triomphe","L’amphithéâtre","Le théâtre"],"explanation":"Un arc de triomphe est un monument qui célèbre des victoires ou des personnages importants.","visual":"arc","promptVisual":true,"photo":"arc"},{"id":"monuments-4","theme":"monuments","topic":"La ville et les monuments","prompt":"Quel type de monument vois-tu sur cette photo ?","answer":"L’aqueduc","options":["L’aqueduc","Les thermes","Le temple"],"explanation":"L’aqueduc conduit l’eau jusqu’aux villes. Certains présentent de grandes arches.","visual":"aqueduct","promptVisual":true,"photo":"aqueduct"},{"id":"monuments-5","theme":"monuments","topic":"La ville et les monuments","prompt":"Quel type de monument vois-tu sur cette photo ?","answer":"L’amphithéâtre","options":["L’amphithéâtre","Le forum","Le temple"],"explanation":"Un amphithéâtre possède une arène centrale entourée de gradins.","visual":"arena","promptVisual":true,"photo":"arena"},{"id":"monuments-6","theme":"monuments","topic":"La ville et les monuments","prompt":"Quel ouvrage sert à conduire l’eau jusqu’à la ville ?","answer":"L’aqueduc","options":["L’aqueduc","L’arc de triomphe","Le théâtre"],"explanation":"Un canal suit une pente douce, parfois porté par des arches, pour acheminer l’eau.","visual":"aqueduct","promptVisual":false,"photo":"aqueduct"},{"id":"monuments-7","theme":"monuments","topic":"La ville et les monuments","prompt":"Où les Romains allaient-ils prendre des bains publics ?","answer":"Aux thermes","options":["Aux thermes","Au forum","Au temple"],"explanation":"Les thermes sont les bains publics de la ville romaine.","visual":"baths","promptVisual":false,"photo":"baths"},{"id":"monuments-8","theme":"monuments","topic":"La ville et les monuments","prompt":"Comment appelle-t-on la grande place publique de la ville romaine ?","answer":"Le forum","options":["Le forum","L’aqueduc","L’amphithéâtre"],"explanation":"Le forum réunit des activités publiques, commerciales et politiques.","visual":"forum","promptVisual":false,"photo":"forum"},{"id":"monuments-9","theme":"monuments","topic":"La ville et les monuments","prompt":"Dans quel monument pouvait-on assister à des combats de gladiateurs ?","answer":"L’amphithéâtre","options":["L’amphithéâtre","Les thermes","Le temple"],"explanation":"Les gradins de l’amphithéâtre entourent une arène.","visual":"arena","promptVisual":false,"photo":"arena"},{"id":"monuments-10","theme":"monuments","topic":"La ville et les monuments","prompt":"Quel lieu est consacré au culte des dieux ?","answer":"Le temple","options":["Le temple","L’aqueduc","Les thermes"],"explanation":"Le temple est un lieu religieux.","visual":"temple","promptVisual":false,"photo":"temple"},{"id":"monuments-11","theme":"monuments","topic":"La ville et les monuments","prompt":"À quoi servent les voies et les ponts romains ?","answer":"À relier les villes et faciliter les échanges","options":["À relier les villes et faciliter les échanges","À décorer les temples","À retenir l’eau des bains"],"explanation":"Le réseau de routes et de ponts facilite les déplacements et le transport.","visual":"roads","promptVisual":false,"photo":"roads"}];
@@ -405,7 +505,7 @@ function finishQuestion(correct){const q=currentQuestion();if(!q||session.result
  if(mode==='exam')correct=chosen===q.answer;
  const first=mode==='exam'?correct:correct&&session.attempts.length===1&&!session.hint;
  session.pendingAnswer=null;session.results.push({id:q.id,chosen,correct,first});
- if(mode==='train')updateStats(q,first);session.displayAnswer=true;persist();render();$('#feedback')?.focus({preventScroll:true});const heading=$('#question');if(heading){if(window.innerWidth<=800){window.scrollTo({top:heading.getBoundingClientRect().top+window.scrollY-12,behavior:'auto'})}else heading.scrollIntoView({block:'nearest',behavior:'auto'})}
+ if(mode==='train')updateStats(q,first);session.displayAnswer=true;persist();render();$('#feedback')?.focus({preventScroll:true});const heading=$('#question');if(heading){if(window.innerWidth<=800){heading.scrollIntoView({block:'start',behavior:'auto'})}else heading.scrollIntoView({block:'nearest',behavior:'auto'})}
 }
 function skip(){if(!currentQuestion()||(mode==='exam'&&pendingExamChoice()!==null))return;finishQuestion(false)}
 function previous(){
@@ -540,6 +640,8 @@ function renderSummary(){
  $('#home').onclick=home;if($('#previous'))$('#previous').onclick=previous;if($('#retry'))$('#retry').onclick=()=>{mode='train';begin(missed.map(r=>r.id))};if($('#again'))$('#again').onclick=home;
 }
 function render(){renderVersion++;if(screen==='setup')renderSetup();else if(screen==='session')renderSession();else renderSummary()}
-if(location.protocol==='file:'){$('#catalogue').hidden=true}
+document.addEventListener?.('revision:leave',e=>{
+ if(!storageOK&&screen==='session'&&session&&session.index<session.ids.length)e.preventDefault();
+});
 persist();render();
 </script></body></html>

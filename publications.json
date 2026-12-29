@@ -6,7 +6,7 @@
     "description": "Additions et soustractions, colonne par colonne.",
     "mark": "123 + 45",
     "path": "fiches/ce2/mathematiques/calcul-pose.html",
-    "sha256": "ea6f03e8f372f36352c77a5658f18e4df92a74993686c6b6b3ddaba90a71e55d",
+    "sha256": "7dd6ba46318d19099efe9073a6d84055b930e79b82eed11eb25c7653e784d2da",
     "review": "approved",
     "provenance": "Activité originale autonome, sans médias de cours. Correctifs de navigation, saisie et validation.",
     "themes": [
@@ -29,7 +29,7 @@
     "description": "Comprendre les tables, s’entraîner sur les calculs difficiles et recevoir des conseils.",
     "mark": "3 × 5",
     "path": "fiches/ce2/mathematiques/tables-de-multiplication.html",
-    "sha256": "975d3054a0697008d74ec49f2de68b65fd8f1c3c235ee13eb680732990ad7f71",
+    "sha256": "209d6c24a37eb41ece98930876830878d2cd5ccc7995508d218d2081f05f89ff",
     "review": "approved",
     "provenance": "Activité originale autonome, sans médias de cours. Correctifs de contraste, chrono facultatif et liens thématiques. Répartition équilibrée, exclusion de zéro hors découverte et diagnostic local de séance (PR source #38).",
     "themes": [
@@ -88,7 +88,7 @@
     "description": "Découvrir les écritures, l’habitat gaulois, la conquête, les villas, les repas, les mosaïques et la ville romaine.",
     "mark": "3300 av. J.-C.",
     "path": "fiches/ce2/histoire/antiquite.html",
-    "sha256": "d46dba5203a9f981f7c7f254d15f07114bf15a4c4291e3496385aee86280ee44",
+    "sha256": "d529b7a5ed45aec6f43afca4f61c4623710f9b4fd0612e6ba558edcc098248bd",
     "review": "approved",
     "provenance": "Textes et schémas originaux. 39 questions et 25 documents crédités et intégrés. Sources et licences détaillées dans la fiche et PHOTOGRAPHIES-ANTIQUITE.md.",
     "themes": [
@@ -120,7 +120,7 @@
     "description": "Villes, fleuves, reliefs, voisins, drapeaux et lecture de carte.",
     "mark": "Atlas",
     "path": "fiches/ce2/geographie/geographie.html",
-    "sha256": "8ecacc2d74b14a21a0f3f53c2439ca3846b050dee62465472cb6fe17fe5d7967",
+    "sha256": "54cd50e5ecf2d858f579a24caf1dc6ff933af858a189c545f10c606eadf0c82c",
     "review": "approved",
     "provenance": "Fonds IGN 2016, Licence ouverte Etalab, adaptés. Photos Wikimedia Commons sous CC BY/CC BY-SA, crédits et licences intégrés. Photographie de la pyramide du Louvre exclue par prudence. Aucun document scolaire brut.",
     "themes": [
@@ -172,6 +172,6 @@
     "distribution": "pilot",
     "review": "approved",
     "provenance": "Pilote déjà publié séparément. 32 questions, 19 photos créditées et Jost sous SIL OFL. Progrès indépendants.",
-    "sha256": "5ad4e5fe24cf587b25a2bfb5111ea8d4e38146fe095b08aeea9e7cc8bc6d13e5"
+    "sha256": "ec0fc7f0b0aba54b30118e66603ce91efefb7a63af2148d92a0513829724a100"
   }
 ]

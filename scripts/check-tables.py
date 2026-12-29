@@ -74,8 +74,9 @@ try {
      document.dispatchEvent(new Event('visibilitychange'));
      delete document.hidden;
     }
-    t+=i===0?3456:1500;digits(x*y);
-    if(i===0)a(last()===before,'Interruption exclue du temps de réponse');
+    if(i===1){click('#site-toggle');click('#site-toggle')}
+    t+=i<2?3456:1500;digits(x*y);
+    if(i<2)a(last()===before,'Onglet masqué ou menu ouvert, mesure exclue');
     if(kind==='train')click('[data-action="next"]');
     else a(!document.querySelector('.feedback'),'Pas de correction pendant l’évaluation');
     fit();
@@ -94,7 +95,7 @@ with tempfile.TemporaryDirectory() as d:
     p=Path(d)/'tables.html'
     p.write_text(PAGE.read_text().replace('</body>', TEST+'</body>'))
     for width,height in [(1024,768),(768,1024),(390,844)]:
-        cmd=[CHROME,'--headless','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-first-run',f'--window-size={width},{height}',f'--user-data-dir={d}/profile-{width}','--dump-dom',p.as_uri()]
+        cmd=[CHROME,'--headless','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-first-run',f'--window-size={width},{height}',f'--user-data-dir={d}/profile-{width}','--dump-dom',p.as_uri()+'?sommaire=1']
         result=subprocess.run(cmd,capture_output=True,text=True,timeout=60)
         if 'data-tables-check="ok"' not in result.stdout:
             print(result.stderr[-2000:]);print(result.stdout[-3000:]);raise SystemExit(f'Échec multiplications {width}x{height}')

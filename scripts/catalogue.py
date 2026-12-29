@@ -100,6 +100,7 @@ def build():
         anchors.append(f'<a href="#classe-{slug}">{esc(level)}</a>')
         sections.append(f'<section class="level" id="classe-{slug}"><h2>{esc(level)}</h2><ul class="sheets">{"".join(rows)}</ul></section>')
     template = (ROOT / 'scripts/accueil.html').read_text(encoding='utf-8')
+    template = template.replace('<!--SITE_NAV-->', (ROOT / 'scripts/navigation.html').read_text(encoding='utf-8'))
     navigation = '<nav aria-label="Classes">'+''.join(anchors)+'</nav>' if len(anchors)>1 else ''
     return template.replace('<!--CLASSES-->',navigation).replace('<!--CATALOGUE-->', ''.join(sections) or '<p>Aucune fiche disponible pour le moment.</p>')
 

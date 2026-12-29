@@ -80,9 +80,9 @@ function arithmetic(mode) {
         await page.screenshot({path:path.join(process.env.SCREENSHOTS,'catalogue-'+width+'.png')});
       for (const summary of await page.locator('details summary').all()) await summary.tap();
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-      assert(await page.locator('a[href],summary').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44)));
+      assert(await page.locator('main a[href],main summary').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44)));
     }
-    const links = await page.locator('a[href*=".html"]').evaluateAll(as=>as.map(a=>a.href));
+    const links = await page.locator('main a[href*=".html"]').evaluateAll(as=>as.map(a=>a.href));
     const expected = entries.filter(e=>e.distribution!=='pilot').flatMap(e=>
       [root+e.path,...(e.themes||[]).map(t=>root+e.path+'?theme='+t.id)]);
     assert.deepEqual([...links].sort(),expected.sort());
@@ -91,7 +91,7 @@ function arithmetic(mode) {
     for (const link of [...links,root+pilot.path]) {
       if (link===root+pilot.path) await page.goto(link);
       else {
-        const a = page.locator('a[href="'+link.slice(root.length)+'"]');
+        const a = page.locator('main a[href="'+link.slice(root.length)+'"]');
         const closed = a.locator('xpath=ancestor::details[not(@open)]');
         if (await closed.count()) await closed.locator('summary').tap();
         await a.tap();
@@ -122,6 +122,38 @@ function arithmetic(mode) {
       await back.tap();
       await page.waitForURL(catalogue);
     }
+    const destinations=await page.locator('main a.activity').evaluateAll(as=>as.map(a=>a.href));
+    for(const [width,height] of [[390,844],[1024,768]]){
+      await page.setViewportSize({width,height});
+      await page.tap('#site-toggle');
+      const menu=page.locator('#site-sheets');
+      assert.deepEqual(await menu.locator('a').evaluateAll(as=>as.map(a=>a.href)),destinations);
+      await menu.locator('a[href$="tables-de-multiplication.html"]').tap();
+      await page.waitForURL('**/tables-de-multiplication.html');
+      await page.tap('[data-mode=train]');
+      await page.tap('[data-action=start]');
+      await page.tap('[data-digit="2"]');
+      await page.tap('#site-toggle');
+      assert.equal(await menu.locator('[aria-current]').innerText(),'Tables de multiplication');
+      await page.evaluate(()=>Promise.all(document.getElementById("site-sheets").getAnimations().map(anim=>anim.finished)));
+      if(process.env.SCREENSHOTS)
+        await page.screenshot({path:path.join(process.env.SCREENSHOTS,'menu-'+width+'.png')});
+      const calcul=menu.locator('a[href$="calcul-pose.html"]');
+      let prompts=0;
+      page.once('dialog',d=>{prompts++;return d.dismiss()});
+      await calcul.tap();
+      assert.equal(prompts,1);
+      assert.equal(await page.locator('#answerDisplay').innerText(),'2');
+      assert(!await menu.isVisible());
+      await page.tap('#site-toggle');
+      page.once('dialog',d=>{prompts++;return d.accept()});
+      await calcul.tap();
+      await page.waitForURL('**/calcul-pose.html');
+      assert.equal(prompts,2);
+      await page.tap('#catalogue');
+      await page.waitForURL(catalogue);
+    }
+    console.log('Navigation entre fiches, annulation et confirmation OK');
     const history=entries.find(e=>e.resumeKey);
     await page.goto(root+history.path);
     await page.tap('[data-mode=exam]');
