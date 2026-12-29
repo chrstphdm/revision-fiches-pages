@@ -48,6 +48,15 @@ function arithmetic(mode) {
         const sum = operands.reduce((a,s)=>a+Number(s.at(c-width)||0),carry);
         carry = Math.floor(sum/10);
         if (carry) fill('note',c-1,carry);
+      } else if (document.querySelector('.board [data-mark]')) {
+        // Les exports antérieurs à la compensation utilisent une ligne de notes libres.
+        const top = Number(operands[0].at(c-width)||0);
+        const bottom = Number(operands[1].at(c-width)||0) + carry;
+        carry = Number(top < bottom);
+        if (carry) {
+          click('[data-mark="note:'+c+'"]');
+          click('[data-mark="lower:'+(c-1)+'"]');
+        }
       }
       fill('res',c,result.at(c-width)||'0');
       if (training) click('#submit');
