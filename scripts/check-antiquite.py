@@ -34,6 +34,25 @@ try {
  const testOrder=()=>a(session.ids.every((id,i)=>i===0||RANK.get(session.ids[i-1])<RANK.get(id)),'Ordre chronologique');
  const clean=()=>{state.sessions={};state.stats={};selected=new Set(Object.keys(THEMES));mode='train';size='all';mixed=false;home()};
  clean();fit();
+ const rules=[...document.styleSheets].flatMap(sheet=>[...sheet.cssRules]);
+ a(!rules.some(r=>r.selectorText?.includes('.choice:hover')),'Survol neutre des réponses');
+ const neutral=()=>{
+   const choices=[...document.querySelectorAll('.choice')];
+   a(choices.length===3&&choices.every(b=>b.dataset.state==='unanswered'&&!b.disabled&&!b.classList.contains('wrong')),'Trois choix neutres et disponibles');
+   a(!document.querySelector('.answer-status')&&!document.querySelector('#feedback'),'Aucune erreur avant réponse');
+   const styles=choices.map(b=>{const c=getComputedStyle(b);return [c.backgroundColor,c.borderColor,c.color].join('|')});
+   a(new Set(styles).size===1,'Aspect identique de tous les choix');
+ };
+ begin(['ecriture-7','gaulois-1','gaulois-2']);
+ choose('Le code Morse');choose('L’alphabet grec');click('#next');
+ a(session.ids[session.index]==='gaulois-1','Transition vers les Gaulois');neutral();
+ click('#previous');click('#next');neutral();
+ choose('La Mésopotamie');a(document.querySelectorAll('.choice[data-state=attempted]:disabled').length===1,'Seule réponse saisie désactivée');
+ a(document.querySelector('.answer-status')?.textContent==='Réponse incorrecte','Erreur explicitement identifiée');
+ click('#pause');click('#resume');a(document.querySelector('.answer-status'),'Tentative réellement saisie conservée');
+ choose('La Gaule');click('#next');neutral();
+ home();mode='exam';begin(['gaulois-1']);neutral();
+ clean();fit();
  if(STORAGE.endsWith('collection-pilot.v1')){a(document.querySelectorAll('.theme-document').length===4,'4 photos des thèmes');a(getComputedStyle(document.querySelector('header')).backgroundColor==='rgb(40, 48, 68)','En-tête Collection');a(document.querySelector('.theme-credits'),'Crédits photos des thèmes')}
  a(document.querySelectorAll('.trail li').length===4,'Frise accueil');
  click('#start');fit();testOrder();a(session.ids.length===32,'32 questions');
