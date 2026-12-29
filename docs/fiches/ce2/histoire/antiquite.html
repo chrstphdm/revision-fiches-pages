@@ -87,6 +87,7 @@ body{background:var(--bg)}main{max-width:1070px}header{padding:9px 0 15px;border
  .session-panel .lesson-top .muted{font-size:14px}
  .session-panel .lesson-top .secondary{font-size:12px;padding:7px 8px;min-height:44px}
 }
+.review-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--selected);font-size:15px}.review-banner button{font-size:15px;min-height:44px}.correction .navigation-actions{justify-content:flex-start;gap:8px}.correction .navigation-actions .primary{flex:1 1 190px}.navigation-actions button{min-height:48px}@media(max-width:520px){.navigation-actions button{flex:1 1 100%;text-align:center}}
 </style></head>
 <body><main><header><div><h1>L’Antiquité</h1><span class="heading-meta">Histoire · CE2</span></div><a class="back" id="catalogue" href="../../../index.html">Toutes les fiches</a></header><div id="app"></div><p class="notice" id="storage-note"></p><noscript>Active JavaScript pour utiliser les exercices.</noscript></main>
 <script>
@@ -125,18 +126,31 @@ function begin(ids=null){let pool=Q.filter(q=>selected.has(q.theme));if(ids)pool
  state.sessions[mode]=session;screen='session';prepare();persist();render();focusQuestion();}
 function prepare(){if(session.index>=session.ids.length)return;const q=BY.get(session.ids[session.index]);if(!session.options.length)session.options=shuffle(q.options)}
 function focusQuestion(){requestAnimationFrame(()=>{const e=$('#question')||$('#setup-title');if(e)e.focus({preventScroll:true});window.scrollTo({top:0,behavior:'auto'})})}
-function resume(){const old=state.sessions[mode];if(!valid(old))return;session=old;screen=old.index>=old.ids.length?'summary':'session';prepare();render();focusQuestion()}
+function reviewing(){return mode==="train"&&Number.isInteger(session?.reviewIndex)&&session.reviewIndex>=0&&session.reviewIndex<session.index}
+function shownIndex(){return reviewing()?session.reviewIndex:session.index}
+function resume(){const old=state.sessions[mode];if(!valid(old))return;session=old;screen=old.index>=old.ids.length&&!reviewing()?'summary':'session';prepare();render();focusQuestion()}
 function home(){screen='setup';session=null;persist();render();focusQuestion()}
 function updateStats(q,good){const prev=state.stats[q.id]||{streak:0,errors:0};const streak=good?prev.streak+1:0;state.stats[q.id]={streak,errors:(prev.errors||0)+(good?0:1),due:Date.now()+(good?[0,864e5,3*864e5,7*864e5][Math.min(3,streak)]:0),last:Date.now()}}
-function answer(a){if(session.displayAnswer||session.mode==='discover'||session.attempts.includes(a))return;const q=BY.get(session.ids[session.index]);session.attempts.push(a);const correct=a===q.answer;
+function answer(a){if(reviewing()||session.displayAnswer||session.mode==='discover'||session.attempts.includes(a))return;const q=BY.get(session.ids[session.index]);session.attempts.push(a);const correct=a===q.answer;
  if(mode==='exam'||correct){finishQuestion(correct);}
  else {persist();render();$('#feedback')?.focus({preventScroll:true})}}
-function finishQuestion(correct){const q=BY.get(session.ids[session.index]),first=correct&&session.attempts.length===1&&!session.hint;
+function finishQuestion(correct){if(reviewing())return;const q=BY.get(session.ids[session.index]),first=correct&&session.attempts.length===1&&!session.hint;
  session.results.push({id:q.id,chosen:session.attempts[0]||null,correct,first});
  if(mode==='train')updateStats(q,first);session.displayAnswer=true;persist();render();$('#feedback')?.focus({preventScroll:true});const heading=$('#question');if(heading){if(window.innerWidth<=800){window.scrollTo({top:heading.getBoundingClientRect().top+window.scrollY-12,behavior:'auto'})}else heading.scrollIntoView({block:'nearest',behavior:'auto'})}
 }
-function skip(){if(!session.displayAnswer)finishQuestion(false)}
-function next(){if(mode!=='discover'&&!session.displayAnswer)return;session.index++;session.attempts=[];session.options=[];session.hint=false;session.displayAnswer=false;if(session.index>=session.ids.length){screen='summary';session.done=true}else prepare();persist();render();focusQuestion()}
+function skip(){if(!reviewing()&&!session.displayAnswer)finishQuestion(false)}
+function previous(){
+ if(mode==='exam'||shownIndex()<=0)return;
+ if(mode==='discover'){session.index--;session.done=false;session.options=[];prepare()}
+ else session.reviewIndex=shownIndex()-1;
+ screen='session';persist();render();focusQuestion();
+}
+function returnToCurrent(){
+ delete session.reviewIndex;
+ screen=session.index>=session.ids.length?'summary':'session';
+ prepare();persist();render();focusQuestion();
+}
+function next(){if(reviewing()){session.reviewIndex++;if(session.reviewIndex>=session.index)returnToCurrent();else{persist();render();focusQuestion()}return}if(mode!=='discover'&&!session.displayAnswer)return;session.index++;session.attempts=[];session.options=[];session.hint=false;session.displayAnswer=false;if(session.index>=session.ids.length){screen='summary';session.done=true}else prepare();persist();render();focusQuestion()}
 const arrow='<path d="M22 130H336" stroke="#487683" stroke-width="3"/><path d="m326 122 10 8-10 8" stroke="#487683" stroke-width="3" fill="none"/>';
 function art(id,reveal=true){
  const common='stroke="#17546a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"';
@@ -187,28 +201,29 @@ function renderSetup(){
  $('#start').onclick=()=>{if(valid(old)&&!old.done&&!confirm('Commencer une nouvelle séance et remplacer celle en cours ?'))return;begin()};if($('#resume'))$('#resume').onclick=resume;
 }
 function renderSession(){
- const q=BY.get(session.ids[session.index]),isDiscovery=mode==='discover',exam=mode==='exam',locked=session.displayAnswer;
- const attempts=session.attempts,result=session.results.at(-1),num=session.index+1,total=session.ids.length;
+ const review=reviewing(),view=shownIndex(),q=BY.get(session.ids[view]),isDiscovery=mode==='discover',exam=mode==='exam',locked=review||session.displayAnswer;
+ const result=review?session.results[view]:session.results.at(-1),attempts=review?(result.chosen?[result.chosen]:[]):session.attempts,num=view+1,total=session.ids.length;
  const nextLabel=num===total?'Voir mon bilan':'Question suivante';
- const nextButton='<div class="actions"><button id="next" class="primary">'+(isDiscovery&&num!==total?'Notion suivante':nextLabel)+' <span class="next-arrow" aria-hidden="true">→</span></button></div>';
+ const previousButton=exam?'':'<button id="previous" '+(view===0?'disabled':'')+'><span aria-hidden="true">←</span> Précédent</button>';
+ const nextButton='<div class="actions navigation-actions">'+previousButton+'<button id="next" class="primary">'+(review&&view+1===session.index?(session.done?'Retour au bilan':'Reprendre ma question'):isDiscovery&&num!==total?'Notion suivante':nextLabel)+' <span class="next-arrow" aria-hidden="true">→</span></button></div>';
  let content='';
  if(isDiscovery||locked){
   if(exam){
    content='<div class="correction exam" id="feedback" tabindex="-1"><div class="correction-label">'+checkIcon+'Réponse enregistrée · '+num+' / '+total+'</div><p>'+ (attempts.length?'Tu as choisi : <strong>'+escape(attempts[0])+'</strong>':'Tu as passé cette question.')+'</p><p class="muted">Les bonnes réponses et les explications seront disponibles dans ton bilan.</p>'+nextButton+'</div>';
   }else{
    const status=isDiscovery?'À découvrir':result.first?'Bien joué !':result.correct?'Tu as trouvé !':'À retenir';
-   content='<div class="correction '+(!isDiscovery&&!result.first?'retry':'')+'" id="feedback" tabindex="-1"><div class="correction-label">'+(isDiscovery?bookIcon:result.first?checkIcon:bookIcon)+(isDiscovery?'Explication de la notion ':'Correction de la question ')+num+' / '+total+'</div><div class="correction-grid"><div class="correction-copy"><p class="recall">'+status+'</p>'+(locked&&result.chosen&&result.chosen!==q.answer?'<p class="picked">Ta première réponse : '+escape(result.chosen)+'</p>':'')+'<h3>'+escape(q.answer)+'</h3><p>'+escape(q.explanation)+'</p>'+(PHOTOS[q.photo]?'<p class="document-observe">'+escape(PHOTOS[q.photo].cue)+'</p>':'')+'</div>'+learningVisual(q,true,false)+nextButton+'</div></div>';
+   content='<div class="correction '+(!isDiscovery&&!result.first?'retry':'')+'" id="feedback" tabindex="-1"><div class="correction-label">'+(isDiscovery?bookIcon:result.first?checkIcon:bookIcon)+(isDiscovery?'Explication de la notion ':review?'Relecture de la question ':'Correction de la question ')+num+' / '+total+'</div><div class="correction-grid"><div class="correction-copy"><p class="recall">'+status+'</p>'+(locked&&result.chosen&&result.chosen!==q.answer?'<p class="picked">Ta première réponse : '+escape(result.chosen)+'</p>':'')+'<h3>'+escape(q.answer)+'</h3><p>'+escape(q.explanation)+'</p>'+(PHOTOS[q.photo]?'<p class="document-observe">'+escape(PHOTOS[q.photo].cue)+'</p>':'')+'</div>'+learningVisual(q,true,false)+nextButton+'</div></div>';
   }
  }else{
-  content='<div class="prompt-area">'+(q.promptVisual?learningVisual(q,false):'')+'<div class="question-panel"><div class="choices">'+session.options.map((a,i)=>'<button data-answer="'+i+'" class="choice '+(!exam&&attempts.includes(a)&&a!==q.answer?'wrong':'')+'" '+(attempts.includes(a)?'disabled':'')+'><span class="letter" aria-hidden="true">'+String.fromCharCode(65+i)+'</span><span>'+escape(a)+'</span></button>').join('')+'</div>'+(attempts.length?'<div class="feedback bad" id="feedback" tabindex="-1" aria-live="polite">Pas encore. Essaie une autre réponse, ou regarde l’explication.</div>':'')+'<div class="actions">'+(!exam?'<button id="reveal">Voir l’explication</button>':'<button id="skip">Passer</button>')+'</div></div></div>';
+  content='<div class="prompt-area">'+(q.promptVisual?learningVisual(q,false):'')+'<div class="question-panel"><div class="choices">'+session.options.map((a,i)=>'<button data-answer="'+i+'" class="choice '+(!exam&&attempts.includes(a)&&a!==q.answer?'wrong':'')+'" '+(attempts.includes(a)?'disabled':'')+'><span class="letter" aria-hidden="true">'+String.fromCharCode(65+i)+'</span><span>'+escape(a)+'</span></button>').join('')+'</div>'+(attempts.length?'<div class="feedback bad" id="feedback" tabindex="-1" aria-live="polite">Pas encore. Essaie une autre réponse, ou regarde l’explication.</div>':'')+'<div class="actions navigation-actions">'+previousButton+(!exam?'<button id="reveal">Voir l’explication</button>':'<button id="skip">Passer</button>')+'</div></div></div>';
  }
- app.innerHTML='<section class="panel session-panel"><div class="lesson-top"><span class="muted">'+escape(q.topic)+' · '+escape(modes[mode])+'</span><button class="secondary" id="pause">Choix de séance</button></div><div class="muted" role="status">'+(isDiscovery?'Notion ':'Question ')+num+' / '+total+'</div><div class="progress" role="progressbar" aria-label="Progression de la séance" aria-valuenow="'+(session.index+(locked?1:0))+'" aria-valuemax="'+total+'"><span style="width:'+100*(session.index+(locked?1:0))/total+'%"></span></div>'+trail(q.theme,exam,q.prompt.includes('date')||q.prompt.includes('année')?(!locked?q.theme:null):null)+'<div class="lesson-card"><h2 class="question-heading" id="question" tabindex="-1">'+escape(q.prompt)+'</h2>'+content+'</div></section>';
- $('#pause').onclick=home;app.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>answer(session.options[Number(b.dataset.answer)]));if($('#reveal'))$('#reveal').onclick=skip;if($('#skip'))$('#skip').onclick=skip;if($('#next'))$('#next').onclick=next;
+ app.innerHTML='<section class="panel session-panel"><div class="lesson-top"><span class="muted">'+escape(q.topic)+' · '+escape(modes[mode])+'</span><button class="secondary" id="pause">Choix de séance</button></div><div class="muted" role="status">'+(review?'Relecture · ': '')+(isDiscovery?'Notion ':'Question ')+num+' / '+total+'</div>'+(review?'<div class="review-banner"><span>Tes réponses sont conservées.</span><button id="return-current">'+(session.done?'Retour au bilan':'Reprendre ma question')+'</button></div>':'')+'<div class="progress" role="progressbar" aria-label="Progression de la séance" aria-valuenow="'+(session.index+(session.displayAnswer?1:0))+'" aria-valuemax="'+total+'"><span style="width:'+100*(session.index+(session.displayAnswer?1:0))/total+'%"></span></div>'+trail(q.theme,exam,q.prompt.includes('date')||q.prompt.includes('année')?(!locked?q.theme:null):null)+'<div class="lesson-card"><h2 class="question-heading" id="question" tabindex="-1">'+escape(q.prompt)+'</h2>'+content+'</div></section>';
+ $('#pause').onclick=home;app.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>answer(session.options[Number(b.dataset.answer)]));if($('#reveal'))$('#reveal').onclick=skip;if($('#skip'))$('#skip').onclick=skip;if($('#next'))$('#next').onclick=next;if($('#previous'))$('#previous').onclick=previous;if($('#return-current'))$('#return-current').onclick=returnToCurrent;
 }
 function renderSummary(){
  const results=session.results,first=results.filter(r=>r.first).length,correct=results.filter(r=>r.correct).length,missed=results.filter(r=>!r.first),exam=mode==='exam';
- app.innerHTML='<section class="panel summary"><h2 id="question" tabindex="-1">'+(mode==='discover'?'Découverte terminée !':'Séance terminée !')+'</h2>'+(mode==='discover'?'<p>Tu as parcouru '+session.ids.length+' notions.</p>':'<div class="stats"><div class="metric"><b>'+ first +'/'+results.length+'</b>'+(exam?'Réponses correctes':'Du premier coup')+'</div>'+(!exam?'<div class="metric"><b>'+correct+'</b>Réponses trouvées</div>':'')+'<div class="metric"><b>'+missed.length+'</b>À revoir</div></div>')+(missed.length?'<h3>Les notions à revoir</h3><ol>'+missed.map(r=>{const q=BY.get(r.id);return '<li><strong>'+escape(q.prompt)+'</strong><p>Réponse : '+escape(q.answer)+'. '+escape(q.explanation)+'</p><details><summary>Voir le document explicatif</summary><div class="correction-review">'+learningVisual(q,true)+'</div></details></li>'}).join('')+'</ol>':'')+(exam&&results.filter(r=>r.first).length?'<details><summary>Voir aussi les réponses réussies</summary><ol>'+results.filter(r=>r.first).map(r=>{const q=BY.get(r.id);return '<li><strong>'+escape(q.answer)+'</strong><p>'+escape(q.explanation)+'</p>'+learningVisual(q,true)+'</li>'}).join('')+'</ol></details>':'')+'<div class="actions"><button id="home">Choisir une séance</button>'+(missed.length?'<button id="retry" class="primary">Revoir mes erreurs</button>':'<button id="again" class="primary">Nouvelle séance</button>')+'</div></section>';
- $('#home').onclick=home;if($('#retry'))$('#retry').onclick=()=>{mode='train';begin(missed.map(r=>r.id))};if($('#again'))$('#again').onclick=home;
+ app.innerHTML='<section class="panel summary"><h2 id="question" tabindex="-1">'+(mode==='discover'?'Découverte terminée !':'Séance terminée !')+'</h2>'+(mode==='discover'?'<p>Tu as parcouru '+session.ids.length+' notions.</p>':'<div class="stats"><div class="metric"><b>'+ first +'/'+results.length+'</b>'+(exam?'Réponses correctes':'Du premier coup')+'</div>'+(!exam?'<div class="metric"><b>'+correct+'</b>Réponses trouvées</div>':'')+'<div class="metric"><b>'+missed.length+'</b>À revoir</div></div>')+(missed.length?'<h3>Les notions à revoir</h3><ol>'+missed.map(r=>{const q=BY.get(r.id);return '<li><strong>'+escape(q.prompt)+'</strong><p>Réponse : '+escape(q.answer)+'. '+escape(q.explanation)+'</p><details><summary>Voir le document explicatif</summary><div class="correction-review">'+learningVisual(q,true)+'</div></details></li>'}).join('')+'</ol>':'')+(exam&&results.filter(r=>r.first).length?'<details><summary>Voir aussi les réponses réussies</summary><ol>'+results.filter(r=>r.first).map(r=>{const q=BY.get(r.id);return '<li><strong>'+escape(q.answer)+'</strong><p>'+escape(q.explanation)+'</p>'+learningVisual(q,true)+'</li>'}).join('')+'</ol></details>':'')+'<div class="actions">'+(!exam?'<button id="previous">← '+(mode==='discover'?'Revoir la dernière notion':'Revoir les réponses')+'</button>':'')+'<button id="home">Choisir une séance</button>'+(missed.length?'<button id="retry" class="primary">Revoir mes erreurs</button>':'<button id="again" class="primary">Nouvelle séance</button>')+'</div></section>';
+ $('#home').onclick=home;if($('#previous'))$('#previous').onclick=previous;if($('#retry'))$('#retry').onclick=()=>{mode='train';begin(missed.map(r=>r.id))};if($('#again'))$('#again').onclick=home;
 }
 function render(){if(screen==='setup')renderSetup();else if(screen==='session')renderSession();else renderSummary()}
 if(location.protocol==='file:'){$('#catalogue').hidden=true}
