@@ -127,3 +127,15 @@ Les 19 photographies sont incorporées en WebP, redimensionnées et compressées
 - Questions : monuments-11.
 - Nature : Rue pavée conservée à Pompéi, en Italie.
 - Indice visuel : Observe les grandes pierres du pavage : ces voies facilitaient les déplacements.
+
+
+## Compléments de fidélité au cours
+
+- **Un oppidum vu d’en haut** — Arnaud 25, CC BY-SA 3.0. [Source](https://commons.wikimedia.org/wiki/File:Reconstitution_graphique_de_l%E2%80%99oppidum_Gaulois_de_Vesontio.jpg) · [Licence](https://creativecommons.org/licenses/by-sa/3.0/). Reconstitution de Vesontio, l’actuelle Besançon, au temps des Gaulois. Fichier WebP redimensionné et compressé.
+- **Des maisons gauloises reconstituées** — AmelieLegrand, CC BY-SA 4.0. [Source](https://commons.wikimedia.org/wiki/File:Maison_gauloise.jpg) · [Licence](https://creativecommons.org/licenses/by-sa/4.0/). Reconstitution d’habitations du IIIe siècle avant J.-C. Fichier WebP redimensionné et compressé.
+- **Une villa gallo-romaine** — Sylvain Gailloud, CC BY-SA 4.0. [Source](https://commons.wikimedia.org/wiki/File:Maquette_de_la_villa_romaine_d'Orbe-Bosc%C3%A9az.jpg) · [Licence](https://creativecommons.org/licenses/by-sa/4.0/). Maquette de la partie résidentielle de la villa d’Orbe-Boscéaz. Fichier WebP redimensionné et compressé.
+- **La mosaïque de Lillebonne** — Giogo, CC BY-SA 4.0. [Source](https://commons.wikimedia.org/wiki/File:Mus%C3%A9e_des_Antiquit%C3%A9s_de_Rouen_-_mosa%C3%AFque_de_Lillebonne.jpg) · [Licence](https://creativecommons.org/licenses/by-sa/4.0/). Mosaïque antique trouvée à Lillebonne en 1870. Fichier WebP redimensionné et compressé.
+- **Un repas romain** — Tyler Bell, CC BY 2.0. [Source](https://commons.wikimedia.org/wiki/File:Roman_Fresco_Showing_Drinkers_at_a_Banquet_(51358291980).jpg) · [Licence](https://creativecommons.org/licenses/by/2.0/). Fresque de Pompéi, Ier siècle après J.-C., conservée au musée archéologique de Naples. Fichier WebP redimensionné et compressé.
+- **Une ville romaine vue d’en haut** — Kleon3, CC BY-SA 4.0. [Source](https://commons.wikimedia.org/wiki/File:2018_Trier%2C_scale_model_Roman_city_-_circus_%26_amphitheatre.jpg) · [Licence](https://creativecommons.org/licenses/by-sa/4.0/). Maquette de Trèves à l’époque romaine conservée au Rheinisches Landesmuseum Trier. Fichier WebP redimensionné et compressé.
+- **Vercingétorix devant César** — Lionel Royer, Domaine public (Wikimedia Commons). [Source](https://commons.wikimedia.org/wiki/File:Lionel_Royer_-_Vercingetorix_Throwing_down_His_Weapons_at_the_feet_of_Julius_Caesar.jpg) · [Licence](https://creativecommons.org/publicdomain/mark/1.0/). Tableau de Lionel Royer, 1899, musée Crozatier. Interprétation artistique réalisée bien après les faits. Fichier WebP redimensionné et compressé.
+

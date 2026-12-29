@@ -81,12 +81,12 @@
     "level": "CE2",
     "subject": "Histoire",
     "title": "L’Antiquité",
-    "description": "Découvrir les premières écritures, les Gaulois, la conquête et les monuments.",
+    "description": "Découvrir les écritures, l’habitat gaulois, la conquête, les villas, les repas, les mosaïques et la ville romaine.",
     "mark": "3300 av. J.-C.",
     "path": "fiches/ce2/histoire/antiquite.html",
-    "sha256": "b0bf9ca0ad3485d31b91546739a8db4552a9ae1ca096d9f9070323f385f1e54f",
+    "sha256": "ccb352e40c8a0ecf69b7d7480d6c9e5e6fc1bf8b008e41af980d90145db27148",
     "review": "approved",
-    "provenance": "Textes et schémas originaux ; 19 photographies de Wikimedia Commons, domaine public, CC0 ou Creative Commons BY/BY-SA, créditées et intégrées hors ligne. Voir les sources dans la fiche. Navigation réversible issue du dépôt privé (PR #17) ; revue et CI de publication requises. Correctif des choix neutres avant réponse (PR source #31). Validation explicite et bilan vérifiable des réponses (PR source #36).",
+    "provenance": "Textes et schémas originaux ; 19 photographies de Wikimedia Commons, domaine public, CC0 ou Creative Commons BY/BY-SA, créditées et intégrées hors ligne. Voir les sources dans la fiche. Navigation réversible issue du dépôt privé (PR #17) ; revue et CI de publication requises. Correctif des choix neutres avant réponse (PR source #31). Validation explicite et bilan vérifiable des réponses (PR source #36). Complément de fidélité au cours : 39 questions et 25 documents crédités, sept nouveaux visuels haute définition (source PR #48).",
     "themes": [
       {
         "id": "ecriture",
