@@ -30,7 +30,8 @@ try {
  const a=(condition,message)=>{if(!condition)throw Error(message)};
  const fit=()=>a(document.documentElement.scrollWidth<=innerWidth+1,'Débordement horizontal');
  const click=s=>{const e=document.querySelector(s);a(e,'Contrôle absent : '+s);e.click()};
- const choose=answerText=>{const b=[...document.querySelectorAll('[data-answer]')].find(e=>session.options[Number(e.dataset.answer)]===answerText);a(b,'Choix absent');b.click()};
+ const selectAnswer=answerText=>{const b=[...document.querySelectorAll('[data-answer]')].find(e=>session.options[Number(e.dataset.answer)]===answerText);a(b,'Choix absent');b.click()};
+ const choose=answerText=>{selectAnswer(answerText);if(mode==='exam')click('#validate-answer')};
  const testOrder=()=>a(session.ids.every((id,i)=>i===0||RANK.get(session.ids[i-1])<RANK.get(id)),'Ordre chronologique');
  const clean=()=>{state.sessions={};state.stats={};selected=new Set(Object.keys(THEMES));mode='train';size='all';mixed=false;home()};
  clean();fit();
@@ -108,6 +109,35 @@ try {
  }
  a(document.querySelector('.stats').textContent.includes('5/5'),'Score examen');
  a(JSON.stringify(state.stats)===saved,'Évaluation indépendante');
+ // L'évaluation complète doit accepter chaque bonne réponse exactement une fois,
+ // sans qu'une sélection (modifiée ou non) soit prise pour une validation.
+ clean();mode='exam';size='all';mixed=true;begin();fit();
+ a(session.ids.length===32,'Évaluation complète');
+ for(let i=0;i<32;i++){
+   const q=BY.get(session.ids[session.index]);
+   const originalIndex=session.index;
+   const wrong=q.options.find(x=>x!==q.answer);
+   selectAnswer(wrong);a(session.results.length===i,'Sélection provisoire non notée');
+   selectAnswer(q.answer);a(session.results.length===i,'Modification de la sélection non notée');
+   const validation=document.querySelector('#validate-answer');
+   a(validation&&!validation.disabled,'Validation explicite disponible');
+   validation.click();validation.click();
+   a(session.results.length===i+1&&session.index===originalIndex,'Un seul enregistrement malgré double validation');
+   a(session.results.at(-1).chosen===q.answer&&session.results.at(-1).correct,'Bonne réponse exacte enregistrée');
+   click('#next');fit();
+ }
+ a(screen==='summary'&&document.querySelector('.stats').textContent.includes('32/32'),'32/32 en évaluation complète mélangée');
+ a(document.querySelectorAll('[data-result-status="correct"]').length===32&&document.querySelectorAll('[data-result-status="incorrect"],[data-result-status="unanswered"]').length===0,'32 bonnes réponses distinctes au bilan');
+ click('#home');click('#resume');a(document.querySelector('.stats').textContent.includes('32/32'),'Dernier bilan disponible');
+ a(session.results.every(r=>r.chosen===BY.get(r.id).answer),'Toutes les réponses exactes traçables');
+ // Une non-réponse et une vraie erreur sont des catégories distinctes.
+ clean();mode='exam';begin(['gaulois-1','gaulois-2','gaulois-3']);
+ click('#skip');click('#next');choose(BY.get(session.ids[session.index]).options.find(v=>v!==BY.get(session.ids[session.index]).answer));click('#next');
+ choose(BY.get(session.ids[session.index]).answer);click('#next');
+ a(screen==='summary'&&session.results.filter(r=>r.chosen===null).length===1,'Une question passée');
+ a(session.results.filter(r=>r.chosen!==null&&!r.correct).length===1,'Une vraie erreur');
+ a(document.querySelector('.stats').textContent.includes('1/3'),'Score exact avec erreur et non réponse');
+ for(const status of ['correct','incorrect','unanswered'])a(document.querySelectorAll('[data-result-status="'+status+'"]').length===1,'Statut du bilan '+status);
  home();mode='discover';selected=new Set(['monuments']);begin();fit();a(document.querySelector('.visual'),'Découverte imagée');click('#next');click('#previous');a(session.index===0,'Retour découverte');while(screen==='session')next();click('#previous');a(session.index===session.ids.length-1,'Revoir depuis bilan découverte');fit();
  document.documentElement.dataset.browserCheck='ok';
 } catch(e){document.documentElement.dataset.browserCheck='failed';document.body.append('TEST ERROR: '+e.message)}

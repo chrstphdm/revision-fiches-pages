@@ -84,9 +84,9 @@
     "description": "Découvrir les premières écritures, les Gaulois, la conquête et les monuments.",
     "mark": "3300 av. J.-C.",
     "path": "fiches/ce2/histoire/antiquite.html",
-    "sha256": "c7aebcaa2991b293a15d0deff3284cf0fe571d246daf31987674a84ebb5af38c",
+    "sha256": "b0bf9ca0ad3485d31b91546739a8db4552a9ae1ca096d9f9070323f385f1e54f",
     "review": "approved",
-    "provenance": "Textes et schémas originaux ; 19 photographies de Wikimedia Commons, domaine public, CC0 ou Creative Commons BY/BY-SA, créditées et intégrées hors ligne. Voir les sources dans la fiche. Navigation réversible issue du dépôt privé (PR #17) ; revue et CI de publication requises. Correctif des choix neutres avant réponse (PR source #31).",
+    "provenance": "Textes et schémas originaux ; 19 photographies de Wikimedia Commons, domaine public, CC0 ou Creative Commons BY/BY-SA, créditées et intégrées hors ligne. Voir les sources dans la fiche. Navigation réversible issue du dépôt privé (PR #17) ; revue et CI de publication requises. Correctif des choix neutres avant réponse (PR source #31). Validation explicite et bilan vérifiable des réponses (PR source #36).",
     "themes": [
       {
         "id": "ecriture",
