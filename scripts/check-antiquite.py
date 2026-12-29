@@ -52,6 +52,14 @@ try {
  fit();
  a(state.stats[q0.id].streak===0,'Erreur mémorisée');fit();
  click('#next');click('#pause');click('#resume');a(session.index===1,'Reprise');
+ const q1=BY.get(session.ids[1]);choose(q1.options.find(x=>x!==q1.answer));
+ const savedAttempt=JSON.stringify([session.results,session.attempts,session.options,state.stats]);
+ click('#previous');fit();a(document.querySelector('.correction-label').textContent.includes('Relecture'),'Relecture');
+ a(document.querySelector('#previous').disabled,'Premier précédent désactivé');
+ click('#pause');click('#resume');a(shownIndex()===0,'Reprise de la relecture');
+ click('#return-current');a(shownIndex()===1,'Retour question en cours');
+ a(JSON.stringify([session.results,session.attempts,session.options,state.stats])===savedAttempt,'Tentative préservée');
+ click('#previous');click('#next');a(shownIndex()===1,'Retour via suivant');
  for(let i=1;i<32;i++){
    const q=BY.get(session.ids[session.index]);
    a(document.querySelector('[aria-current=step] .trail-name').textContent===chapters.find(c=>c.id===q.theme).short,'Période active');
@@ -66,6 +74,7 @@ try {
    click('#next');
  }
  a(screen==='summary'&&session.done,'Bilan complet');
+ const scoreSnapshot=JSON.stringify([session.results,state.stats]);click('#previous');fit();a(reviewing(),'Relecture depuis bilan');click('#next');a(screen==='summary','Retour bilan');a(JSON.stringify([session.results,state.stats])===scoreSnapshot,'Bilan inchangé');
  click('#home');size=5;mode='train';state.stats={'monuments-11':{due:0,errors:99,streak:0}};begin();testOrder();
  a(session.ids.includes('monuments-11'),'Priorité adaptative');
  home();mode='exam';size=5;mixed=false;begin();testOrder();a(!document.querySelector('.trail').textContent.includes('3300'),'Dates masquées en examen');
@@ -73,11 +82,11 @@ try {
  for(let i=0;i<5;i++){
   const q=BY.get(session.ids[session.index]);choose(q.answer);
   a(document.querySelector('#feedback').textContent.includes('Réponse enregistrée'),'Réponse enregistrée');
-  a(!document.querySelector('.correction-grid'),'Pas de correction en examen');click('#next');
+  a(!document.querySelector('.correction-grid'),'Pas de correction en examen');a(!document.querySelector('#previous'),'Pas de retour en examen');click('#next');
  }
  a(document.querySelector('.stats').textContent.includes('5/5'),'Score examen');
  a(JSON.stringify(state.stats)===saved,'Évaluation indépendante');
- home();mode='discover';selected=new Set(['monuments']);begin();fit();a(document.querySelector('.visual'),'Découverte imagée');
+ home();mode='discover';selected=new Set(['monuments']);begin();fit();a(document.querySelector('.visual'),'Découverte imagée');click('#next');click('#previous');a(session.index===0,'Retour découverte');while(screen==='session')next();click('#previous');a(session.index===session.ids.length-1,'Revoir depuis bilan découverte');fit();
  document.documentElement.dataset.browserCheck='ok';
 } catch(e){document.documentElement.dataset.browserCheck='failed';document.body.append('TEST ERROR: '+e.message)}
 </script>
