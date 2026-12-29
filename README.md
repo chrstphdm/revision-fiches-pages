@@ -19,3 +19,6 @@ Ne jamais synchroniser tout le dossier dist, ni donner à un workflow public un 
 
 ## Contrôle
 Le manifeste vérifie que chaque fichier a été expressément approuvé et que ses octets sont ceux revus. Il ne prouve pas automatiquement le statut des droits, qui reste un contrôle humain.
+
+## Thèmes et classes
+Une entrée du manifeste peut inclure `themes: [{id, title}]`. Le catalogue génère un lien `?theme=<id>` pour les exports qui reconnaissent ces valeurs. Les identifiants sont stables, uniques par activité et utilisent uniquement des lettres minuscules, chiffres et tirets. Les classes sont ordonnées de CP à Terminale; seuls les contenus effectivement présents figurent au catalogue.
