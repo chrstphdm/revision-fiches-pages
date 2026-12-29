@@ -2,6 +2,9 @@
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
+const stamp = path.resolve(__dirname, '../VERSION');
+const version = fs.existsSync(stamp) ? fs.readFileSync(stamp,'utf8').trim() : '2';
 const entries = require('../publications.json');
 const root = 'https://recette.invalid/revision-fiches-pages/';
 const catalogue = root + 'index.html';
@@ -71,6 +74,8 @@ function arithmetic(mode) {
     for (const [width,height] of [[390,844],[768,1024],[1440,900],[1024,768]]) {
       await page.setViewportSize({width,height});
       await page.goto(catalogue);
+      assert((await page.title()).endsWith('V'+version));
+      assert.equal(await page.locator('footer span').first().innerText(),'Version '+version+' · Sans compte');
       assert.equal(await page.locator('#resume:visible').count(),0);
       assert.equal(await page.locator('.activity').count(),entries.filter(e=>e.distribution!=='pilot').length);
       assert.equal(await page.locator('main details[open]').count(),0);
@@ -119,6 +124,11 @@ function arithmetic(mode) {
         await page.reload();
         assert.equal(await page.evaluate(arithmetic,'practice'),'6 / 6');
         console.log('Calcul posé 8/8 et 6/6');
+      }
+      if(version!=='2'){
+        const footer=page.locator('footer[data-version]');
+        assert.equal(await footer.innerText(),'Version '+version);
+        assert(await footer.isVisible());
       }
       const back = page.locator('a[href$="index.html"]').first();
       assert.equal(await back.evaluate(a=>a.href),catalogue,link);

@@ -74,6 +74,11 @@ def collection_media(entries):
 
 
 def build():
+    # L’accueil historique porte uniquement le numéro majeur avant le premier import.
+    stamp = ROOT / 'VERSION'
+    version = stamp.read_text().strip() if stamp.is_file() else '2'
+    if stamp.is_file() and not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version):
+        raise ValueError('Version invalide')
     manifest = json.loads((ROOT / 'publications.json').read_text(encoding='utf-8'))
     groups = defaultdict(lambda: defaultdict(list))
     paths = set()
@@ -92,6 +97,10 @@ def build():
             raise ValueError(f'Fichier invalide ou dupliqué: {rel}')
         if hashlib.sha256(file.read_bytes()).hexdigest() != entry['sha256']:
             raise ValueError(f'Export modifié sans révision du manifeste: {rel}')
+        if stamp.is_file():
+            marker = f'data-version="{version}">Version {version}</footer>'
+            if file.read_text(encoding='utf-8').count(marker) != 1:
+                raise ValueError(f'Version incohérente dans {rel}')
         paths.add(rel.as_posix())
         if kind == 'pilot':
             continue
@@ -136,6 +145,7 @@ def build():
         anchors.append(f'<a href="#classe-{slug}">{esc(level)}</a>')
         sections.append(f'<section class="level" id="classe-{slug}"><h2>{esc(level)}</h2><ul class="sheets">{"".join(rows)}</ul></section>')
     template = (ROOT / 'scripts/accueil.html').read_text(encoding='utf-8')
+    template = template.replace('{{VERSION}}', version)
     template = template.replace('<!--SITE_NAV-->', (ROOT / 'scripts/navigation.html').read_text(encoding='utf-8'))
     template = template.replace('<!--FONT-->', font).replace('<!--CREDITS-->', credits)
     navigation = '<nav aria-label="Classes">'+''.join(anchors)+'</nav>' if len(anchors)>1 else ''

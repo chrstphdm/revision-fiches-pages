@@ -2,7 +2,8 @@ name: Vérifier les publications
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'publish/v*']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -25,3 +26,56 @@ jobs:
           name: apercus-antiquite
           path: review-images/*.png
           retention-days: 7
+
+  proposition:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/publish/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$GITHUB_REF_NAME" == "publish/v$version" ]]
+          title="chore(release): publier v$version"
+          if gh pr view "$GITHUB_REF_NAME" >/dev/null 2>&1; then exit 0; fi
+          issue=$(gh issue list --search "$title in:title" --json title,number --jq ".[] | select(.title==\"$title\") | .number" | head -1)
+          if [ -z "$issue" ]; then
+            url=$(gh issue create --title "$title" --body "Vérifier le catalogue, les empreintes, les liens et la version des fiches avant publication. Conserver le pilote séparé.")
+            issue=${url##*/}
+          fi
+          gh pr create --head "$GITHUB_REF_NAME" --base main --title "$title" --body "Closes #$issue
+
+          Revue demandée avant fusion. Vérifier les exports approuvés et les résultats du contrôle catalogue et des parcours Chromium. Recette sur iPad physique hors automatisation."
+
+  livraison:
+    needs: catalogue
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f VERSION ]; then exit 0; fi
+          version=$(cat VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if gh release view "v$version" >/dev/null 2>&1; then exit 0; fi
+          zip="revision-fiches-v$version.zip"
+          python3 scripts/livraison.py --archive "$zip"
+          sha256sum "$zip" > "$zip.sha256"
+          python3 scripts/livraison.py --verifier
+          notes=(--generate-notes)
+          if [ -f "releases/v$version.md" ]; then notes=(--notes-file "releases/v$version.md"); fi
+          gh release create "v$version" --target "$GITHUB_SHA" --title "Mes fiches de révision v$version" "${notes[@]}" "$zip" "$zip.sha256"
