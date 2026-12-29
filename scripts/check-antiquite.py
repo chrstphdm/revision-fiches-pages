@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exécute le parcours d'histoire dans Chrome, sans réseau ni dépendance npm."""
 from pathlib import Path
-import os, shutil, tempfile, subprocess
+import os, shutil, tempfile, subprocess, concurrent.futures
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 
@@ -42,12 +42,26 @@ try {
  a(document.querySelector('#feedback').textContent.includes('Correction de la question 1 / 32'),'Correction identifiée');
  a(document.querySelector('#question').textContent===prompt0,'Question conservée');
  a(document.querySelector('.correction-grid .visual'),'Illustration de correction');
+ a(Object.keys(PHOTOS).length===19,'19 photographies');
+ a(Q.filter(q=>q.photo).length===26,'26 questions avec photographie');
+ a(document.querySelector('.document-photo img').src.startsWith('data:image/webp;base64,'),'Photo autonome');
+ a(document.querySelector('.document-observe'),'Observation guidée');
+ a(document.querySelector('.document-credit a[href*="commons.wikimedia.org"]'),'Source visible après correction');
+ click('.document-diagram summary');a(document.querySelector('.document-diagram').open,'Schéma accessible');
+ fit();
  a(state.stats[q0.id].streak===0,'Erreur mémorisée');fit();
  click('#next');click('#pause');click('#resume');a(session.index===1,'Reprise');
  for(let i=1;i<32;i++){
    const q=BY.get(session.ids[session.index]);
    a(document.querySelector('[aria-current=step] .trail-name').textContent===chapters.find(c=>c.id===q.theme).short,'Période active');
+   if(q.promptVisual){
+     a(document.querySelector('.document-photo img'),'Reconnaissance visuelle réelle');
+     a(!document.querySelector('.document-credit'),'Crédit masqué avant réponse');
+     a(!document.querySelector('.document-title'),'Légende non révélatrice');
+   }
    choose(q.answer);a(!document.querySelector('.choices'),'Correction sans choix');fit();
+   if(q.photo)a(document.querySelector('.document-photo img'),'Photo présente : '+q.id);
+   else a(!document.querySelector('.document-photo'),'Pas de photo décorative : '+q.id);
    click('#next');
  }
  a(screen==='summary'&&session.done,'Bilan complet');
@@ -63,7 +77,10 @@ try {
  a(document.querySelector('.stats').textContent.includes('5/5'),'Score examen');
  a(JSON.stringify(state.stats)===saved,'Évaluation indépendante');
  home();mode='discover';selected=new Set(['monuments']);begin();fit();a(document.querySelector('.visual'),'Découverte imagée');
- document.documentElement.dataset.browserCheck='ok';
+ Promise.all(Object.values(PHOTOS).map(p=>{
+ const img=new Image();img.src=p.src;
+ return img.decode().then(()=>a(img.naturalWidth===p.width&&img.naturalHeight===p.height,'Dimensions photo'));
+ })).then(()=>{document.documentElement.dataset.browserCheck='ok'}).catch(e=>{document.documentElement.dataset.browserCheck='failed';document.body.append('TEST ERROR: '+e.message)});
 } catch(e){document.documentElement.dataset.browserCheck='failed';document.body.append('TEST ERROR: '+e.message)}
 </script>
 """
@@ -72,8 +89,29 @@ with tempfile.TemporaryDirectory() as d:
     html=(ROOT/'fiches/ce2/histoire/antiquite.html').read_text()
     p.write_text(html.replace('</body>', TEST+'</body>'))
     for width,height in [(1024,768),(768,1024),(390,844)]:
-        cmd=[CHROME,'--headless','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-first-run',f'--window-size={width},{height}',f'--user-data-dir={d}/profile-{width}','--dump-dom',p.as_uri()]
+        cmd=[CHROME,'--headless','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-first-run',f'--window-size={width},{height}',f'--user-data-dir={d}/profile-{width}','--virtual-time-budget=5000','--dump-dom',p.as_uri()]
         result=subprocess.run(cmd,capture_output=True,text=True,timeout=60)
         if 'data-browser-check="ok"' not in result.stdout:
             print(result.stderr[-2000:]);print(result.stdout[-2000:]);raise SystemExit(f'Échec navigateur {width}x{height}')
         print(f'Parcours Antiquité {width}x{height} : OK')
+    # Traditional headless captures allow a visual review of actual rendered screens.
+    screenshots=os.environ.get('SCREENSHOTS')
+    if screenshots:
+        dest=Path(screenshots).resolve();dest.mkdir(parents=True,exist_ok=True)
+        scenarios=[
+            ('argile-paysage',1024,768,'ecriture-3',True),
+            ('hieroglyphes-portrait',768,1024,'ecriture-5',True),
+            ('monument-question',1024,768,'monuments-1',False),
+            ('amphitheatre-portrait',768,1024,'monuments-5',True),
+            ('argile-mobile',390,844,'ecriture-3',True),
+        ]
+        def shot(scenario):
+            name,width,height,qid,answered=scenario
+            file=Path(d)/f'{name}.html'
+            js=f"<script>state.sessions={{}};state.stats={{}};mode='train';selected=new Set(Object.keys(THEMES));size='all';begin(['{qid}']);"+("answer(BY.get(session.ids[session.index]).answer);" if answered else '')+"</script>"
+            file.write_text(html.replace('</body>',js+'</body>'))
+            cmd=[CHROME,'--headless','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-first-run','--hide-scrollbars',f'--window-size={width},{height}',f'--user-data-dir={d}/shot-{name}','--virtual-time-budget=2000',f'--screenshot={dest}/{name}.png',file.as_uri()]
+            subprocess.run(cmd,capture_output=True,check=True,timeout=60)
+            assert (dest/f'{name}.png').stat().st_size>5000
+            print(f'Capture {name} : OK')
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:list(pool.map(shot,scenarios))

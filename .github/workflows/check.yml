@@ -12,3 +12,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 scripts/catalogue.py --check
       - run: python3 scripts/check-antiquite.py
+        env:
+          SCREENSHOTS: review-images
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apercus-antiquite
+          path: review-images/*.png
+          retention-days: 7
