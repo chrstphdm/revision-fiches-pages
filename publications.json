@@ -105,5 +105,54 @@
         "title": "La ville et les monuments"
       }
     ]
+  },
+  {
+    "level": "CE2",
+    "subject": "Géographie",
+    "title": "Mon atlas de France",
+    "description": "Villes, fleuves, reliefs, voisins, drapeaux et lecture de carte.",
+    "mark": "Atlas",
+    "path": "fiches/ce2/geographie/geographie.html",
+    "sha256": "226dd7b528a786271759ef09035e15cb13559135ceea4b97e5f9eeb37662cd6b",
+    "review": "approved",
+    "provenance": "Fonds IGN 2016, Licence ouverte Etalab, adaptés. Photos Wikimedia Commons sous CC BY/CC BY-SA, crédits et licences intégrés. Photographie de la pyramide du Louvre exclue par prudence. Aucun document scolaire brut.",
+    "themes": [
+      {
+        "id": "villes",
+        "title": "Villes"
+      },
+      {
+        "id": "fleuves",
+        "title": "Fleuves"
+      },
+      {
+        "id": "mers-ocean",
+        "title": "Mers et océan"
+      },
+      {
+        "id": "reliefs",
+        "title": "Reliefs"
+      },
+      {
+        "id": "pays-voisins",
+        "title": "Pays voisins"
+      },
+      {
+        "id": "drapeaux",
+        "title": "Drapeaux"
+      },
+      {
+        "id": "lire-carte",
+        "title": "Lire une carte"
+      },
+      {
+        "id": "frontieres-tunnel",
+        "title": "Frontières et tunnel"
+      },
+      {
+        "id": "paris",
+        "title": "Paris"
+      }
+    ]
   }
 ]
