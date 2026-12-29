@@ -38,7 +38,9 @@ main { padding:clamp(12px,2.4vw,28px); }
 .group { flex-wrap:wrap; }
 .primary:disabled { background:#dce5e4; border-color:#dce5e4; color:#506a72; opacity:1; }
 @media(max-width:720px) { .mode-nav { max-width:none; } .mode-nav button { font-size:15px; } .group { gap:5px; } .group span { width:clamp(12px,3.5vw,19px); height:clamp(12px,3.5vw,19px); } }
-.keypad button.primary:disabled{background:#dce5e4;border-color:#dce5e4;color:#506a72;opacity:1;cursor:default}</style>
+.keypad button.primary:disabled{background:#dce5e4;border-color:#dce5e4;color:#506a72;opacity:1;cursor:default}
+.table-diagnostics{margin:20px 0}.diagnostics-list{display:grid;gap:8px}.diagnostic-row{border:1px solid var(--line);border-radius:11px;padding:13px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}.diagnostic-row strong{font-size:19px}.diagnostic-row .pace{font-variant-numeric:tabular-nums;text-align:right;font-size:15px}.diagnostic-row p{grid-column:1/-1;font-size:15px;margin:2px 0}.advice{background:var(--pale);border-left:4px solid var(--brand);border-radius:9px;padding:12px 15px;margin:10px 0}.advice h3{margin:0 0 6px;font-size:18px}.advice p{font-size:16px;margin:5px 0}.diagnostic-note{font-size:14px;color:var(--muted)}
+</style>
 </head>
 <body>
 <main>
@@ -52,6 +54,7 @@ main { padding:clamp(12px,2.4vw,28px); }
 <section id="content"></section>
 <details id="parents"><summary>Repères pour les parents</summary>
 <p>Commencer par des représentations concrètes, puis chercher les réponses de mémoire. Quelques minutes, régulièrement, valent mieux qu'une longue récitation. Le travail de vitesse est facultatif et vient après la justesse.</p>
+<p>La table de zéro est accessible en découverte ; les séances utilisent les facteurs de 1 à 10. Les temps de réponse restent invisibles pendant les calculs sans chrono. Le bilan compare seulement des résultats de produits réussis sans aide dès le premier essai, avec au moins trois observations par table. Les temps interrompus par une page masquée ou dépassant deux minutes sont écartés. Le temps inclut la saisie et ne mesure pas à lui seul la maîtrise. Les conseils sur les erreurs décrivent des ressemblances entre résultats, pas un diagnostic certain de la stratégie de l’enfant.</p>
 <p>Un fait est consolidé après au moins trois rappels autonomes réussis et des réussites sur deux jours distincts. Les erreurs sont revues dans la séance, puis le lendemain. Les intervalles 1, 3, 7 et 14 jours sont un choix pratique, ajustable selon l'enfant.</p>
 <ul><li><a href="https://doi.org/10.1002/acp.4141" target="_blank" rel="noopener">Ophuis-Cox et al. (2023) — rappel actif des faits multiplicatifs</a></li><li><a href="https://ies.ed.gov/ncee/wwc/PracticeGuide/26" target="_blank" rel="noopener">IES (2021) — enseignement explicite et représentations</a></li><li><a href="https://eduscol.education.fr/document/65189/download" target="_blank" rel="noopener">Éduscol — exemples de réussite en CE2</a></li></ul>
 <p>La fiche fonctionne hors connexion. Les progrès sont enregistrés dans le navigateur si celui-ci autorise le stockage local ; ils ne sont pas synchronisés.</p>
@@ -60,7 +63,7 @@ main { padding:clamp(12px,2.4vw,28px); }
 <script id="core">
 const Tables=(()=>{
  const DAY=86400000, defaults=()=>({version:1,tables:[3,5],facts:{},history:[]});
- const range=Array.from({length:11},(_,i)=>i);
+ const range=Array.from({length:11},(_,i)=>i), practiceRange=range.slice(1);
  const key=(a,b)=>Math.min(a,b)+'x'+Math.max(a,b);
  const day=n=>{const d=new Date(n);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
  const int=(n,min,max,fallback=0)=>Number.isInteger(n)&&n>=min&&n<=max?n:fallback;
@@ -77,53 +80,104 @@ const Tables=(()=>{
   if(Array.isArray(raw.history))out.history=raw.history.slice(-30).filter(r=>r&&Number.isInteger(r.total)&&r.total>0&&Number.isInteger(r.correct)&&r.correct>=0&&r.correct<=r.total).map(r=>({total:r.total,correct:r.correct,time:int(r.time,0,Number.MAX_SAFE_INTEGER),mode:['train','test','challenge'].includes(r.mode)?r.mode:'train'}));
   return out;
  }
- function facts(tables){const m=new Map();for(const a of cleanTables(tables))for(const b of range){const k=key(a,b);if(!m.has(k))m.set(k,{key:k,a:Math.min(a,b),b:Math.max(a,b)});}return [...m.values()]}
+ const studyTables=tables=>Array.isArray(tables)?[...new Set(tables.filter(t=>practiceRange.includes(t)))].sort((a,b)=>a-b):[];
+ function facts(tables){const m=new Map();for(const a of studyTables(tables))for(const b of practiceRange){const k=key(a,b);if(!m.has(k))m.set(k,{key:k,a:Math.min(a,b),b:Math.max(a,b)});}return [...m.values()]}
+ function lengths(tables){const total=facts(tables).length;return total?[...([12,20,30,40,60].filter(n=>n<total)),total]:[]}
+ const other=(f,t)=>f.a===t?f.b:f.a;
+ const familiar=n=>[1,2,5,10].includes(n);
+ const difficulty=(f,t)=>{const b=other(f,t);return (b===1||t===1)?0:b===10||t===10?1:familiar(b)?2:[6,7,8,9].includes(b)?(familiar(t)?5:7):familiar(t)?3:5};
  const mastered=r=>!!r&&r.streak>=3&&r.days>=2;
  function record(state,q,success,assisted,ms,now=Date.now()){
   const r=state.facts[q.key]||(state.facts[q.key]=blank());r.attempts++;
   const v=q.a+'x'+q.b+':'+q.type;r.variants[v]=(r.variants[v]||0)+1;
-  if(success&&!assisted){r.correct++;r.streak++;r.lastMs=Math.round(Math.max(0,ms));const d=day(now);
+  if(success&&!assisted){r.correct++;r.streak++;if(Number.isFinite(ms)&&ms>=0)r.lastMs=Math.round(ms);const d=day(now);
    if(r.lastDay!==d){r.days++;r.lastDay=d;r.due=now+[1,3,7,14][Math.min(3,r.days-1)]*DAY;}
    else if(!r.due)r.due=now+DAY;
   }else{r.streak=0;r.days=0;r.lastDay='';r.errors++;r.due=now+DAY;}
   return r;
  }
  const shuffle=(a,rng=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
- function trainingPlan(state,tables,size=12,now=Date.now(),rng=Math.random){
-  const pool=shuffle(facts(tables),rng);
-  const due=pool.filter(f=>{const r=state.facts[f.key];return r&&r.due<=now}).sort((a,b)=>(state.facts[b.key].errors-state.facts[a.key].errors));
-  const anchors=[0,1,2,5,10,3,4,6,7,8,9];
-  const rank=f=>Math.min(...cleanTables(tables).flatMap(t=>t===f.a?[anchors.indexOf(f.b)]:t===f.b?[anchors.indexOf(f.a)]:[]));
-  const unknown=pool.filter(f=>!state.facts[f.key]).sort((a,b)=>rank(a)-rank(b));
-  const established=pool.filter(f=>state.facts[f.key]&&state.facts[f.key].due>now);
-  const count=Math.min(pool.length,Math.ceil(size/2));
-  const picked=[],take=f=>{if(f&&!picked.some(p=>p.key===f.key)&&picked.length<count)picked.push(f)};
-  for(let i=0;i<Math.min(due.length,Math.ceil(count*.6));i++)take(due[i]);
-  const newQuota=Math.min(unknown.length,count-picked.length);
-  for(let i=0;i<newQuota;i++)take(unknown[i]);
-  for(const f of [...due,...unknown,...established])take(f);
-  let result=[];
-  while(result.length<size){let next=shuffle(picked,rng);if(next.length>1&&result.length&&next[0].key===result[result.length-1].key)[next[0],next[1]]=[next[1],next[0]];
-   result.push(...next.slice(0,size-result.length));}
+ // The table assigned to a fact is the selected table it exercises. A shared
+ // commutative fact is used once, so the two orientations do not inflate coverage.
+ function balancedPlan(tables,size,rng,priority=null){
+  const selected=studyTables(tables),pool=shuffle(facts(selected),rng),target=Math.min(pool.length,Math.max(0,Math.floor(size)));
+  const counts=Object.fromEntries(selected.map(t=>[t,0])),result=[];
+  while(result.length<target){
+   const eligible=shuffle(selected.filter(t=>pool.some(f=>f.a===t||f.b===t)),rng).sort((a,b)=>counts[a]-counts[b]);
+   if(!eligible.length)break;
+   const table=eligible[0];let candidates=pool.filter(f=>f.a===table||f.b===table);
+   if(priority){
+    // Every fifth draw also includes a familiar anchor when available, unless
+    // a weak/due fact needs priority. Short sessions aren't dominated by easy facts.
+    candidates.sort((a,b)=>priority(b,table,result.length)-priority(a,table,result.length));
+   }
+   const f=candidates[0];pool.splice(pool.indexOf(f),1);result.push({...f,table});counts[table]++;
+  }
   return result;
  }
- function testPlan(tables,size,rng=Math.random){const p=shuffle(facts(tables),rng);return p.slice(0,Math.min(p.length,size))}
+ function trainingPlan(state,tables,size=20,now=Date.now(),rng=Math.random){
+  return balancedPlan(tables,size,rng,(f,t,i)=>{
+   const r=state.facts[f.key],d=difficulty(f,t);
+   const due=r&&r.due<=now,weak=r&&r.streak===0&&r.errors>0;
+   if(weak)return 100+Math.min(r.errors,10)*2+d;
+   const anchor=i%5===4&&familiar(other(f,t))?18:0;
+   return (due?42:!r?30:mastered(r)?0:16)+d*2+anchor+(r&&r.lastMs>=8000?3:0);
+  });
+ }
+ function testPlan(tables,size,rng=Math.random){return balancedPlan(tables,size,rng)}
  function question(f,format='product',state=defaults(),rng=Math.random){
-  let a=f.a,b=f.b;const r=state.facts[f.key];if(a!==b){
+  let a=f.a,b=f.b;const r=state.facts[f.key];if(f.table===b&&a!==b){[a,b]=[b,a]}else if(f.table===undefined&&a!==b){
    const count=(x,y)=>Object.entries(r?r.variants:{}).filter(([k])=>k.startsWith(x+'x'+y+':')).reduce((n,[,v])=>n+v,0);
    const one=count(a,b),two=count(b,a);if(one>two||(one===two&&rng()<.5))[a,b]=[b,a];
   }
   let type='product';
   if(format==='mixed'&&rng()<.4){const valid=[];if(b!==0)valid.push('left');if(a!==0)valid.push('right');if(valid.length)type=valid[Math.floor(rng()*valid.length)]}
-  return {key:f.key,a,b,type,answer:type==='left'?a:type==='right'?b:a*b};
+  return {key:f.key,a,b,table:f.table??a,type,answer:type==='left'?a:type==='right'?b:a*b};
  }
  function retry(queue,index,f,limit=6){
-  if(queue.length>=limit)return false;
-  if(queue.slice(index+2,index+5).some(x=>x.key===f.key))return false;
+  if(queue.length>=limit||index+1>=queue.length)return false;
+  if(queue.slice(index+1,index+5).some(x=>x.key===f.key))return false;
   queue.splice(Math.min(index+4,queue.length),0,f);return true;
  }
  function stats(state,tables,now=Date.now()){const list=facts(tables);return {total:list.length,mastered:list.filter(f=>mastered(state.facts[f.key])).length,review:list.filter(f=>state.facts[f.key]&&state.facts[f.key].due<=now).length,seen:list.filter(f=>state.facts[f.key]).length}}
- return {DAY,range,defaults,normalize,key,facts,mastered,record,shuffle,trainingPlan,testPlan,question,retry,stats};
+ const median=values=>{const a=values.slice().sort((x,y)=>x-y);return a.length?(a[Math.floor((a.length-1)/2)]+a[Math.ceil((a.length-1)/2)])/2:null};
+ const timeValid=ms=>Number.isFinite(ms)&&ms>=0&&ms<=120000;
+ function errorKind(q,entered){
+  if(entered===null||entered===undefined||entered===q.answer)return null;
+  if(q.type!=='product')return entered===q.a*q.b?'produit-manquant':Math.abs(entered-q.answer)===1?'facteur-voisin':'autre';
+  if(q.a>1&&q.b>1&&entered===q.a+q.b)return 'somme';
+  if([q.a,q.b].some(t=>Math.abs(entered-q.answer)===t&&entered>=t&&entered<=10*t&&entered%t===0))return 'produit-voisin';
+  if(Math.abs(entered-q.answer)===1)return 'unite';
+  if([q.a,q.b].some(t=>t>1&&entered>=t&&entered<=10*t&&entered%t===0))return 'autre-produit';
+  return 'autre';
+ }
+ const advice={
+  'somme':{label:'Résultat égal à une somme',tip:'Le résultat écrit correspond à l’addition des deux nombres. Dessine des groupes égaux, puis additionne le même nombre plusieurs fois.'},
+  'produit-voisin':{label:'Produit voisin',tip:'Le résultat ressemble à celui d’un calcul juste avant ou après dans une table. Récite trois produits qui se suivent, puis retrouve celui du milieu.'},
+  'unite':{label:'À une unité près',tip:'Vérifie le résultat en le recomposant avec un produit connu, puis compte à nouveau sans aller trop vite.'},
+  'autre-produit':{label:'Autre produit de la table',tip:'Le résultat correspond à un autre produit de l’une des tables. Redis le calcul entier à voix haute, puis retrouve exactement ce nombre de groupes.'},
+  'produit-manquant':{label:'Résultat à la place du facteur',tip:'Cherche le nombre qui manque, pas le total : combien de groupes de cette taille faut-il ?'},
+  'facteur-voisin':{label:'Facteur voisin',tip:'Teste mentalement le nombre juste avant et celui juste après pour vérifier lequel donne le total.'},
+  'autre':{label:'Produits à reconstruire',tip:'Repars d’un produit connu : double, moitié de dix fois, ou un groupe de plus. Puis essaie à nouveau.'}
+ };
+ // A repeat immediately after a correction is useful practice, not independent
+ // evidence of response speed or a repeated error category.
+ function diagnose(answers,tables){
+  const first=new Map();for(const a of answers){if(!first.has(a.q.key))first.set(a.q.key,a)}
+  const attempts=[...first.values()],groups=new Map();
+  const rows=studyTables(tables).map(table=>{
+   const list=attempts.filter(a=>a.q.table===table),times=list.filter(a=>a.q.type==='product'&&a.autonomous&&a.timingValid!==false&&timeValid(a.ms)).map(a=>a.ms);
+   const slowFacts=list.filter(a=>a.q.type==='product'&&a.autonomous&&a.timingValid!==false&&timeValid(a.ms)).sort((a,b)=>b.ms-a.ms);
+   return {table,total:list.length,correct:list.filter(a=>a.autonomous).length,errors:list.filter(a=>a.entered!==null&&!a.correct).length,passed:list.filter(a=>a.entered===null).length,assisted:list.filter(a=>a.correct&&!a.autonomous).length,samples:times.length,median:times.length>=3?median(times):null,slower:false,slowExamples:slowFacts.slice(0,2).map(a=>a.q)};
+  });
+  const comparable=rows.filter(r=>r.median!==null);
+  if(comparable.length>1)for(const r of comparable){const rest=median(comparable.filter(x=>x!==r).map(x=>x.median));r.slower=r.median>=rest*1.25&&r.median-rest>=1000;}
+  for(const a of attempts){if(a.correct||a.entered===null)continue;const kind=errorKind(a.q,a.entered);if(!kind)continue;
+   const entry=groups.get(kind)||{kind,count:0,examples:[],...advice[kind]};entry.count++;if(entry.examples.length<2)entry.examples.push(a);groups.set(kind,entry);
+  }
+  return {tables:rows,patterns:[...groups.values()].sort((a,b)=>b.count-a.count)};
+ }
+ return {DAY,range,practiceRange,studyTables,defaults,normalize,key,facts,lengths,difficulty,mastered,record,shuffle,trainingPlan,testPlan,question,retry,stats,timeValid,errorKind,diagnose};
 })();
 </script>
 <script id="app">
@@ -138,15 +192,17 @@ function save(){try{localStorage.setItem(STORE,JSON.stringify(state));storage=tr
 function storageStatus(){$('storageStatus').textContent=storage?'Progrès enregistrés sur cet appareil':'Stockage indisponible : progrès temporaires'}
 const deepTable=new URLSearchParams(location.search).get('theme');
 if(/^table-(?:10|[0-9])$/.test(deepTable||''))state.tables=[Number(deepTable.slice(6))];
-let mode='discover',groups=4,per=state.tables.includes(3)?3:state.tables[0],shownTable=per,session=null,screen='setup',format='product',length=12,resetPending=false;
+let mode='discover',groups=4,per=state.tables.includes(3)?3:state.tables[0],shownTable=per,session=null,screen='setup',format='product',length=20,resetPending=false;
 const fmt=(a,b)=>a+' × '+b+' = '+(a*b);
+const promptText=q=>q.type==='left'?'? × '+q.b+' = '+q.a*q.b:q.type==='right'?q.a+' × ? = '+q.a*q.b:q.a+' × '+q.b+' = ?';
 const escape=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-function selectedText(){return state.tables.length===11?'Toutes les tables':'Table'+(state.tables.length>1?'s':'')+' de '+state.tables.join(', ')}
+function activeTables(){return mode==='discover'?state.tables:Tables.studyTables(state.tables)}
+function selectedText(){const t=activeTables();return t.length===(mode==='discover'?11:10)?'Toutes les tables':t.length?'Table'+(t.length>1?'s':'')+' de '+t.join(', '):'Choisis au moins une table de 1 à 10'}
 function top(){
  const active=screen==='session';$('selection').hidden=active||screen==='summary';$('parents').hidden=active;
  document.querySelectorAll('[data-mode]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.mode===mode));b.disabled=active});
- const st=Tables.stats(state,state.tables);$('tables').innerHTML=Tables.range.map(t=>'<button class="chip" data-table="'+t+'" aria-pressed="'+state.tables.includes(t)+'" aria-label="Table de '+t+'">'+t+'</button>').join('');
- $('overview').innerHTML='<div class="stat"><strong>'+st.mastered+'/'+st.total+'</strong><span>Produits consolidés</span></div><div class="stat"><strong>'+st.seen+'/'+st.total+'</strong><span>Déjà travaillés</span></div><div class="stat"><strong>'+st.review+'</strong><span>À revoir aujourd’hui</span></div>';
+ const st=Tables.stats(state,state.tables);$('tables').innerHTML=(mode==='discover'?Tables.range:Tables.practiceRange).map(t=>'<button class="chip" data-table="'+t+'" aria-pressed="'+state.tables.includes(t)+'" aria-label="Table de '+t+'">'+t+'</button>').join('');
+ $('overview').hidden=!st.total; $('overview').innerHTML='<div class="stat"><strong>'+st.mastered+'/'+st.total+'</strong><span>Produits consolidés</span></div><div class="stat"><strong>'+st.seen+'/'+st.total+'</strong><span>Déjà travaillés</span></div><div class="stat"><strong>'+st.review+'</strong><span>À revoir aujourd’hui</span></div>';
  storageStatus();
 }
 function strategy(a,b){
@@ -169,23 +225,26 @@ function discover(){
  $('content').innerHTML='<div class="learn-grid"><section class="card"><h2>Construis une multiplication</h2><p>Change les groupes, compte les objets, puis retourne la multiplication.</p><div class="counter"><label>Nombre de groupes</label><div class="stepper"><button data-change="groups:-1" aria-label="Retirer un groupe" '+(groups===0?'disabled':'')+'>−</button><strong>'+groups+'</strong><button data-change="groups:1" aria-label="Ajouter un groupe" '+(groups===10?'disabled':'')+'>+</button></div></div><div class="counter"><label>Objets par groupe</label><div class="stepper"><button data-change="per:-1" aria-label="Retirer un objet par groupe" '+(per===0?'disabled':'')+'>−</button><strong>'+per+'</strong><button data-change="per:1" aria-label="Ajouter un objet par groupe" '+(per===10?'disabled':'')+'>+</button></div></div><div class="formula">'+fmt(groups,per)+'</div>'+drawGroups(groups,per)+'<div class="addition">'+add+' = '+groups*per+'</div><p class="muted">Les sauts de '+per+' en '+per+' :</p><div class="numberline">'+jumps+'</div><button class="wide" data-action="swap" style="margin-top:18px">Échanger les deux nombres ↔</button><p class="muted">Le nombre de groupes change, mais le total reste identique.</p></section><section class="card"><h2>Les repères de la table</h2><div class="row" aria-label="Table à explorer">'+state.tables.map(t=>'<button class="chip" style="padding:8px 14px" data-explore="'+t+'" aria-pressed="'+(shownTable===t)+'">'+t+'</button>').join('')+'</div><div class="hint-box">'+escape(strategy(shownTable,4))+'</div><div class="fact-list">'+facts+'</div><div class="problem"><h3>À toi de jouer</h3><p>Il y a '+groups+' boîtes. Chaque boîte contient '+per+' billes. Combien y a-t-il de billes en tout ?</p><div class="row"><input id="problemAnswer" inputmode="numeric" pattern="[0-9]*" aria-label="Nombre de billes" maxlength="3"><button class="primary" data-action="problem">Vérifier</button></div><p id="problemFeedback" role="status"></p></div><button class="primary wide" style="margin-top:18px" data-action="goTrain">Je suis prête à m’entraîner</button></section></div>';
 }
 function setup(){
- const isTrain=mode==='train';
- $('content').innerHTML='<section class="card setup"><h2>'+(isTrain?'À toi de retrouver les résultats':'Vérifie ce que tu connais')+'</h2><p>'+escape(selectedText())+'. '+(isTrain?'Les réponses difficiles reviendront plus souvent. Prends le temps de réfléchir.':'Les corrections apparaîtront à la fin, sans indice pendant les questions.')+'</p><div class="settings"><label>Type de calcul<select id="format"><option value="product">Produits (3 × 7 = ?)</option><option value="mixed">Produits et nombres manquants</option></select></label><label>Nombre de calculs<select id="length">'+(isTrain?'<option value="12">12 calculs</option><option value="20">20 calculs</option>':'<option value="12">12 calculs</option><option value="20">20 calculs</option><option value="66">Toutes les opérations sélectionnées</option>')+'</select></label></div><div class="actions"><button class="primary" data-action="start">Commencer sans chrono</button>'+(isTrain?'':'<button data-action="challenge">Défi facultatif : 1 minute</button><p class="muted">Essaie ce défi seulement quand tu te sens à l’aise. Aucun calcul non terminé ne sera compté comme une erreur.</p>')+'</div></section>';
- $('format').value=format;$('length').value=Array.from($('length').options).some(o=>Number(o.value)===length)?String(length):'12';
+ const isTrain=mode==='train',tables=activeTables(),options=Tables.lengths(tables),available=options.at(-1)||0;
+ const current=options.includes(length)?length:options.filter(n=>n<=length).at(-1)||options[0]||0;
+ const sizes=options.map(n=>'<option value="'+n+'">'+(n===available?'Tous les '+n+' calculs distincts':n+' calculs')+'</option>').join('');
+ const guidance=isTrain?'Les produits difficiles et les erreurs récentes sont prioritaires. Chaque table est représentée ; les erreurs peuvent revenir en fin de séance.':'Les corrections apparaîtront à la fin, sans indice pendant les questions.';
+ $('content').innerHTML='<section class="card setup"><h2>'+(isTrain?'À toi de retrouver les résultats':'Vérifie ce que tu connais')+'</h2><p>'+escape(selectedText())+'. '+(available?guidance:'La table de 0 se découvre, mais ne fait pas partie des exercices.')+'</p>'+(available?'<p class="muted">'+available+' produits différents, sans multiplication par zéro. '+(isTrain?'Pas de chrono affiché : le bilan t’aidera à repérer les tables à travailler.':'')+'</p>':'')+'<div class="settings"><label>Type de calcul<select id="format"><option value="product">Produits (3 × 7 = ?)</option><option value="mixed">Produits et nombres manquants</option></select></label><label>Nombre de calculs<select id="length" '+(!available?'disabled':'')+'>'+sizes+'</select></label></div><div class="actions"><button class="primary" data-action="start" '+(!available?'disabled':'')+'>Commencer sans chrono</button>'+(isTrain?'':'<button data-action="challenge" '+(!available?'disabled':'')+'>Défi facultatif : 1 minute</button><p class="muted">Essaie ce défi seulement quand tu te sens à l’aise. Aucun calcul non terminé ne sera compté comme une erreur.</p>')+'</div></section>';
+ $('format').value=format;$('length').value=String(current);
 }
 function render(){top();if(screen==='session')renderQuestion();else if(screen==='summary')summary();else if(mode==='discover')discover();else setup()}
 function begin(challenge=false){
- const kind=challenge?'challenge':mode,now=Date.now();format=$('format').value;length=Number($('length').value);
- const queue=kind==='train'?Tables.trainingPlan(state,state.tables,length,now):Tables.testPlan(state.tables,kind==='challenge'?66:length);
- session={kind,queue,index:0,answers:[],q:null,value:'',hint:false,phase:'answer',tries:{},target:queue.length,started:now,shown:now,expired:false,timer:null};
+ const kind=challenge?'challenge':mode,now=Date.now(),tables=Tables.studyTables(state.tables);if(!tables.length)return;format=$('format').value;length=Number($('length').value);
+ const queue=kind==='train'?Tables.trainingPlan(state,tables,length,now):Tables.testPlan(tables,kind==='challenge'?55:length);if(!queue.length)return;
+ session={kind,tables,queue,index:0,answers:[],q:null,value:'',hint:false,phase:'answer',tries:{},target:queue.length,started:now,shown:now,expired:false,timer:null};
  screen='session';
  if(challenge){session.clock=setInterval(()=>{const t=$('remaining');if(t&&session?.kind==='challenge')t.textContent=Math.max(0,Math.ceil((60000-(Date.now()-session.started))/1000))+' s'},1000);session.timer=setTimeout(()=>{if(screen==='session'&&session&&session.kind==='challenge'){session.expired=true;finish()}},60000);}
  newCard();render();
 }
 function newCard(){
  const s=session;
- if(s.index>=s.queue.length){if(s.kind==='challenge'&&Date.now()-s.started<60000){s.queue.push(...Tables.testPlan(state.tables,66));}else{finish();return}}
- s.q=Tables.question(s.queue[s.index],format,state);s.value='';s.hint=false;s.phase='answer';s.shown=Date.now();s.feedback=null;
+ if(s.index>=s.queue.length){if(s.kind==='challenge'&&Date.now()-s.started<60000){s.queue.push(...Tables.testPlan(s.tables,55));}else{finish();return}}
+ s.q=Tables.question(s.queue[s.index],format,state);s.value='';s.hint=false;s.phase='answer';s.shown=Date.now();s.timingValid=!document.hidden;s.feedback=null;
 }
 function formula(q,v){
  const blank='<span id="answerDisplay" class="answer-display'+(v?'':' blank')+'" role="status" aria-label="Ta réponse">'+(v?escape(v):'?')+'</span>';
@@ -211,9 +270,9 @@ function digit(n){if(screen==='session'&&session.phase==='answer'&&session.value
 function submit(skip=false){
  if(!session||session.phase!=='answer')return;
  const s=session;if(!skip&&!s.value)return;
- const entered=skip?null:Number(s.value),correct=entered===s.q.answer,ms=Date.now()-s.shown,autonomous=correct&&!s.hint;
- Tables.record(state,s.q,correct,s.hint,ms);
- s.answers.push({q:s.q,entered,correct,autonomous,ms,assisted:s.hint});save();
+ const entered=skip?null:Number(s.value),correct=entered===s.q.answer,ms=Date.now()-s.shown,autonomous=correct&&!s.hint,timingValid=s.timingValid&&!document.hidden&&Tables.timeValid(ms);
+ Tables.record(state,s.q,correct,s.hint,timingValid?ms:null);
+ s.answers.push({q:s.q,entered,correct,autonomous,ms:timingValid?ms:null,timingValid,assisted:s.hint});save();
  if(s.kind==='train'){
   if(!autonomous){const k=s.q.key;const count=s.tries[k]||0;if(count<2&&Tables.retry(s.queue,s.index,s.queue[s.index],s.target+6))s.tries[k]=count+1;}
   s.feedback={success:correct};s.phase='feedback';renderQuestion();
@@ -229,15 +288,26 @@ function finish(){
 }
 function summary(){
  const s=session,total=s.answers.length,correct=s.answers.filter(a=>a.autonomous).length,assisted=s.answers.filter(a=>a.correct&&!a.autonomous).length;
- const times=s.answers.filter(a=>a.autonomous).map(a=>a.ms).sort((a,b)=>a-b),mid=times.length?(times[Math.floor((times.length-1)/2)]+times[Math.ceil((times.length-1)/2)])/2:null;
+ const times=s.answers.filter(a=>a.autonomous&&a.timingValid&&Tables.timeValid(a.ms)).map(a=>a.ms).sort((a,b)=>a-b),mid=times.length?(times[Math.floor((times.length-1)/2)]+times[Math.ceil((times.length-1)/2)])/2:null;
  const errors=s.answers.filter(a=>!a.autonomous);
  const title=s.kind==='challenge'?'Fin du défi !':'Séance terminée !';
- const rows=errors.map(a=>'<div class="correction"><b>'+fmt(a.q.a,a.q.b)+'</b><span class="wrongText">'+(a.entered===null?'Calcul passé':a.assisted&&a.correct?'Réussi avec indice':'Ta réponse : '+a.entered)+'</span></div>').join('');
- $('content').innerHTML='<section class="card summary"><h2>'+title+'</h2><p style="text-align:center">'+(total?'Chaque séance t’aide à progresser.':'Tu peux recommencer quand tu veux.')+'</p><div class="overview"><div class="stat"><strong>'+correct+'/'+total+'</strong><span>Réussis sans aide</span></div><div class="stat"><strong>'+(errors.length)+'</strong><span>À revoir</span></div><div class="stat"><strong>'+(mid===null?'—':(mid/1000).toFixed(1)+' s')+'</strong><span>Délai médian (saisie incluse)</span></div></div>'+(assisted?'<p>'+assisted+' calcul'+(assisted>1?'s':'')+' réussi'+(assisted>1?'s':'')+' avec un indice.</p>':'')+(s.expired?'<p class="muted">Les calculs non terminés à la fin de la minute n’ont pas été comptés.</p>':'')+(errors.length?'<h3>Les calculs à revoir</h3><div class="corrections">'+rows+'</div>':total?'<p class="correct">Tous les résultats ont été retrouvés sans aide. Beau travail !</p>':'')+'<div class="row" style="margin-top:18px"><button class="primary" data-action="restart">Nouvelle séance</button><button data-action="goTrain">S’entraîner</button><button data-action="home">Découvrir</button></div></section>';
+ const rows=errors.map(a=>'<div class="correction"><b>'+fmt(a.q.a,a.q.b)+'</b><span class="'+(a.correct?'':'wrongText')+'">'+(a.entered===null?'Calcul passé':a.assisted&&a.correct?'Réussi avec indice':(a.q.type==='product'?'Ta réponse : ':'Nombre manquant saisi : ')+a.entered)+'</span></div>').join('');
+ $('content').innerHTML='<section class="card summary"><h2>'+title+'</h2><p style="text-align:center">'+(total?'Chaque séance t’aide à progresser.':'Tu peux recommencer quand tu veux.')+'</p><div class="overview"><div class="stat"><strong>'+correct+'/'+total+'</strong><span>Réussis sans aide</span></div><div class="stat"><strong>'+(errors.length)+'</strong><span>À revoir</span></div><div class="stat"><strong>'+(mid===null?'—':(mid/1000).toFixed(1)+' s')+'</strong><span>Délai médian (saisie incluse)</span></div></div>'+(assisted?'<p>'+assisted+' calcul'+(assisted>1?'s':'')+' réussi'+(assisted>1?'s':'')+' avec un indice.</p>':'')+(s.expired?'<p class="muted">Les calculs non terminés à la fin de la minute n’ont pas été comptés.</p>':'')+(total&&s.kind==='train'?diagnosticHTML(s):'')+(errors.length?'<h3>Les calculs à revoir</h3><div class="corrections">'+rows+'</div>':total?'<p class="correct">Tous les résultats ont été retrouvés sans aide. Beau travail !</p>':'')+'<div class="row" style="margin-top:18px"><button class="primary" data-action="restart">Nouvelle séance</button><button data-action="goTrain">S’entraîner</button><button data-action="home">Découvrir</button></div></section>';
+}
+function diagnosticHTML(s){
+ const diagnostic=Tables.diagnose(s.answers,s.tables),rows=diagnostic.tables.filter(r=>r.total>0);
+ const lines=rows.map(r=>{
+  const pace=r.median===null?(r.samples+' temps : encore trop peu'):(r.median/1000).toFixed(1).replace('.',',')+' s';
+  let advice='';if(r.slower)advice='Cette table semble te demander plus de temps. Revois '+r.slowExamples.map(q=>q.a+' × '+q.b).join(' et ')+' tranquillement, puis réessaie sans aide.';
+  else if(r.errors||r.passed||r.assisted)advice='Revois cette table sans te presser : '+[r.errors?r.errors+' erreur'+(r.errors>1?'s':''):'',r.passed?r.passed+' calcul'+(r.passed>1?'s':'')+' passé'+(r.passed>1?'s':''):'',r.assisted?r.assisted+' avec indice':''].filter(Boolean).join(', ')+'.';
+  return '<div class="diagnostic-row" data-table-diagnostic="'+r.table+'"><strong>Table de '+r.table+'</strong><span class="pace">'+escape(pace)+'</span><span>'+r.correct+'/'+r.total+' sans aide au premier essai</span>'+(advice?'<p>'+escape(advice)+'</p>':'')+'</div>';
+ }).join('');
+ const patterns=diagnostic.patterns.map(p=>'<div class="advice"><h3>'+escape(p.label)+' · '+p.count+' calcul'+(p.count>1?'s':'')+'</h3><p>'+escape(p.examples.map(a=>promptText(a.q)+' : '+a.entered+' au lieu de '+a.q.answer).join(' ; '))+'</p><p>'+escape(p.tip)+'</p></div>').join('');
+ return '<section class="table-diagnostics" id="table-diagnostics"><h3>Mes tables à travailler</h3><div class="diagnostics-list">'+lines+'</div><p class="diagnostic-note">Temps médian des produits réussis sans aide au premier essai, saisie comprise. Comparaison à partir de 3 temps par table, sans interruption. La rapidité varie selon les calculs ; la justesse passe d’abord.</p></section>'+(patterns?'<section id="error-advice"><h3>Mes astuces pour les erreurs</h3><p class="diagnostic-note">Ces résultats ressemblent à certains types d’erreurs ; cela ne dit pas exactement comment tu as calculé.</p>'+patterns+'</section>':'');
 }
 function selectTables(next){state.tables=Tables.normalize({version:1,tables:next}).tables;if(!state.tables.includes(shownTable)){shownTable=state.tables[0];per=shownTable} save();render()}
 function action(a,b){
- if(a==='focus')selectTables([3,5]);else if(a==='all')selectTables(Tables.range);
+ if(a==='focus')selectTables([3,5]);else if(a==='all')selectTables(mode==='discover'?Tables.range:Tables.practiceRange);
  else if(a==='swap'){[groups,per]=[per,groups];discover()}
  else if(a==='problem'){const raw=$('problemAnswer').value.trim();const n=Number(raw);$('problemFeedback').textContent=!raw?'Écris un nombre.':n===groups*per?'Bravo ! Il y a '+n+' billes.':'Regarde les groupes et compte à nouveau.'}
  else if(a==='goTrain'){mode='train';screen='setup';render()}
@@ -260,6 +330,8 @@ document.addEventListener('click',e=>{
  if(b.dataset.digit!==undefined){digit(b.dataset.digit);return}
  if(b.dataset.action)action(b.dataset.action,b);
 });
+document.addEventListener('visibilitychange',()=>{if(screen==='session'&&session&&session.phase==='answer'&&document.hidden)session.timingValid=false});
+document.addEventListener('change',e=>{if(e.target.id==='length')length=Number(e.target.value);if(e.target.id==='format')format=e.target.value});
 document.addEventListener('keydown',e=>{
  if(e.target.matches('input,select,textarea')||screen!=='session'||e.altKey||e.ctrlKey||e.metaKey)return;
  if(/^\d$/.test(e.key)){e.preventDefault();digit(e.key)}
