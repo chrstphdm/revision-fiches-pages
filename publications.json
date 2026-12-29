@@ -18,7 +18,9 @@
         "id": "soustractions",
         "title": "Soustractions"
       }
-    ]
+    ],
+    "preview": "operation",
+    "invitation": "Aligne les chiffres et joue avec les retenues."
   },
   {
     "level": "CE2",
@@ -75,7 +77,9 @@
         "id": "table-10",
         "title": "Table de 10"
       }
-    ]
+    ],
+    "preview": "products",
+    "invitation": "Combien font trois groupes de cinq ?"
   },
   {
     "level": "CE2",
@@ -84,7 +88,7 @@
     "description": "Découvrir les écritures, l’habitat gaulois, la conquête, les villas, les repas, les mosaïques et la ville romaine.",
     "mark": "3300 av. J.-C.",
     "path": "fiches/ce2/histoire/antiquite.html",
-    "sha256": "025918e34594cb7cbc97a7855b874cc9d53326584b4c3d85b3fa4f0897a4eef6",
+    "sha256": "d46dba5203a9f981f7c7f254d15f07114bf15a4c4291e3496385aee86280ee44",
     "review": "approved",
     "provenance": "Textes et schémas originaux. 39 questions et 25 documents crédités et intégrés. Sources et licences détaillées dans la fiche et PHOTOGRAPHIES-ANTIQUITE.md.",
     "themes": [
@@ -104,7 +108,10 @@
         "id": "monuments",
         "title": "La ville et les monuments"
       }
-    ]
+    ],
+    "preview": "temple",
+    "invitation": "Explore les villes et les monuments romains.",
+    "resumeKey": "revision-fiches.antiquite.v1"
   },
   {
     "level": "CE2",
@@ -153,7 +160,9 @@
         "id": "paris",
         "title": "Paris"
       }
-    ]
+    ],
+    "preview": "atlas",
+    "invitation": "Sauras-tu retrouver Paris sur la carte ?"
   },
   {
     "level": "CE2",

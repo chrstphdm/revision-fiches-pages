@@ -71,11 +71,16 @@ function arithmetic(mode) {
     for (const [width,height] of [[390,844],[768,1024],[1440,900],[1024,768]]) {
       await page.setViewportSize({width,height});
       await page.goto(catalogue);
+      assert.equal(await page.locator('#resume:visible').count(),0);
+      assert.equal(await page.locator('.activity').count(),entries.filter(e=>e.distribution!=='pilot').length);
+      assert.equal(await page.locator('details[open]').count(),0);
+      assert(await page.locator('summary').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().bottom<=innerHeight)));
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       if (process.env.SCREENSHOTS)
         await page.screenshot({path:path.join(process.env.SCREENSHOTS,'catalogue-'+width+'.png')});
       for (const summary of await page.locator('details summary').all()) await summary.tap();
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-      assert(await page.locator('a,summary').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44)));
+      assert(await page.locator('a[href],summary').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44)));
     }
     const links = await page.locator('a[href*=".html"]').evaluateAll(as=>as.map(a=>a.href));
     const expected = entries.filter(e=>e.distribution!=='pilot').flatMap(e=>
@@ -117,6 +122,34 @@ function arithmetic(mode) {
       await back.tap();
       await page.waitForURL(catalogue);
     }
+    const history=entries.find(e=>e.resumeKey);
+    await page.goto(root+history.path);
+    await page.tap('[data-mode=exam]');
+    await page.tap('#start');
+    await page.tap('[data-answer="1"]');
+    await page.tap('#validate-answer');
+    await page.tap('#next');
+    await page.tap('[data-answer="2"]');
+    const before=await page.evaluate(()=>localStorage.getItem(STORAGE));
+    await page.tap('#catalogue');
+    await page.waitForURL(catalogue);
+    await page.waitForSelector('#resume');
+    for (const [width,height] of [[390,844],[768,1024],[1024,768]]) {
+      await page.setViewportSize({width,height});
+      assert(await page.locator('summary').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().bottom<=innerHeight)));
+      if (process.env.SCREENSHOTS)
+        await page.screenshot({path:path.join(process.env.SCREENSHOTS,'reprise-'+width+'.png')});
+    }
+    assert.equal(await page.evaluate(k=>localStorage.getItem(k),history.resumeKey),before);
+    await page.tap('#resume');
+    await page.waitForSelector('#validate-answer');
+    assert.deepEqual(await page.evaluate(()=>[session.index,session.results.length,session.options.indexOf(pendingExamChoice())]),[1,1,2]);
+    await page.goto(catalogue);
+    // Profil de test seulement. Le catalogue ne réécrit jamais une sauvegarde illisible.
+    await page.evaluate(k=>localStorage.setItem(k,'{bad'),history.resumeKey);
+    await page.reload();
+    assert.equal(await page.locator('#resume:visible').count(),0);
+    assert.equal(await page.evaluate(k=>localStorage.getItem(k),history.resumeKey),'{bad');
     assert.deepEqual(errors,[]);
     console.log(links.length+' liens vérifiés, pilote séparé, retours au catalogue et réseau OK');
   } finally { await browser.close(); }

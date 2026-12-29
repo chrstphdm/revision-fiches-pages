@@ -344,6 +344,15 @@ function renderSummary(){
 }
 function render(){renderVersion++;if(screen==='setup')renderSetup();else if(screen==='session')renderSession();else renderSummary()}
 if(location.protocol==='file:'){$('#catalogue').hidden=true}
-persist();render();
+// Only an explicit link from the catalogue may bypass the setup screen.
+// Check the current saved session again in case another tab finished it.
+const requestedMode=(location.hash||'').match(/^#reprendre-(discover|train|exam)$/)?.[1];
+const pending=requestedMode&&state.sessions[requestedMode];
+if(!deep&&!readOnly&&valid(pending)&&pending.mode===requestedMode&&!pending.done&&pending.index<pending.ids.length){
+ mode=requestedMode;
+ resume();
+}else{
+ persist();render();
+}
 </script></body></html>
 
