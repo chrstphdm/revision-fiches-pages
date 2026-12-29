@@ -10,11 +10,9 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
 main{width:min(100%,1150px);padding:36px 32px 22px;margin:auto}
-header,.brand,footer,.resume,summary,nav{display:flex;align-items:center;gap:12px}
-header,footer,.resume,summary{justify-content:space-between}
-.brand{font-size:1.125rem;font-weight:700}
-.brand svg{width:42px}
-h1{font-size:2.375rem;line-height:1.13;letter-spacing:-.03em;margin:24px 0;text-wrap:balance}
+footer,.resume,summary,nav{display:flex;align-items:center;gap:12px}
+footer,.resume,summary{justify-content:space-between}
+h1{font-size:2.375rem;line-height:1.13;letter-spacing:-.03em;margin:0 0 24px;padding-right:72px;text-wrap:balance}
 h2{font-size:1.25rem;margin:16px 0}
 .level:only-of-type h2{margin:0;background:white;border:1px solid var(--line);border-radius:12px;font-size:1.0625rem;padding:6px 15px}
 main{position:relative}
@@ -55,36 +53,30 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-off
  .entry:has(.activity:hover){border-color:var(--accent)}
 }
 @media(min-width:901px) and (max-height:820px){
- main{padding-block:18px 10px}.level:only-of-type h2{top:18px}h1{margin:15px 0;font-size:2.1rem}
+ main{padding-block:18px 10px}.level:only-of-type h2{top:18px}h1{margin:0 0 15px;font-size:2.1rem}
  .activity{min-height:162px}.sheets{gap:14px}footer{padding-top:8px}
 }
 @media(max-width:900px){
  main{max-width:740px;padding:24px}.level:only-of-type h2{top:24px;right:24px}
  .sheets{grid-template-columns:minmax(0,1fr);gap:12px}
- h1{font-size:2rem;margin:16px 0}
+ h1{font-size:2rem;margin:0 0 16px}
  .activity{min-height:122px;grid-template-columns:25% 1fr}
  .detail{padding:10px 18px}
  footer{padding-top:6px}
 }
 @media(max-width:560px){
  main{padding:16px 12px}.level:only-of-type h2{top:16px;right:12px;font-size:.9375rem;padding:5px 9px}
- header{padding-right:60px}.brand{gap:7px;font-size:1rem}.brand svg{width:32px}
- h1{font-size:1.55rem;margin:15px 0}
- .activity{grid-template-columns:30% 1fr;min-height:94px}
+ h1{font-size:1.45rem;margin:0 0 12px;padding-right:56px}
+ .activity{grid-template-columns:30% 1fr;min-height:88px}
  .intro{display:none}.detail{padding:10px 12px}.subject{font-size:.875rem}strong{font-size:1.2rem}
  summary{font-size:.97rem;padding:7px 14px}.resume{padding:11px 14px;gap:3px;margin-bottom:12px}
  footer{gap:0 12px}.sheets{gap:10px}
 }
 </style>
 </head>
-<body>
+<body id="site-top">
+<!--SITE_NAV-->
 <main>
-<header><div class="brand">
-<svg viewBox="0 0 48 40" fill="none" stroke="#17546a" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true">
-<path fill="#fff" d="M3 6q10-4 21 3 11-7 21-3v28q-10-4-21 2-11-6-21-2z"/>
-<path d="M24 9v27M9 14q4-1 10 2M9 21q4-1 10 2" stroke-linecap="round"/>
-<path fill="#e9b64a" stroke="none" d="M31 7l8-2v18l-4-3-4 5z"/>
-</svg>Mes fiches de révision</div></header>
 <h1>On révise quoi aujourd’hui ?</h1>
 <a class="resume" id="resume" hidden>Reprendre ma séance<span></span></a>
 <!--CLASSES-->

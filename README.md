@@ -36,3 +36,9 @@ Le pilote Collection reste accessible par `essais/antiquite-collection.html`. So
 Après le contrôle du manifeste, lancer `python3 scripts/check-antiquite.py`, `python3 scripts/check-tables.py` puis `node scripts/check-parcours.cjs` avec Playwright 1.61.0 et Chromium. La variable CHROME permet de choisir le navigateur. Les parcours utilisent des profils temporaires. Vérifier également sur iPad la reprise, le zoom, le clavier et le changement d’orientation.
 
 En cas de régression après mise en ligne, rétablir par PR la révision précédant la publication, manifeste compris. Vérifier les liens et les empreintes après le redéploiement. Conserver les données du navigateur.
+
+## Navigation entre les fiches
+
+Le fragment `scripts/navigation.html` accompagne les exports approuvés. Le générateur l’intègre dans l’accueil. Lors d’un changement de navigation, mettre à jour ensemble le fragment, les fiches et les empreintes, puis régénérer le catalogue. Le test de parcours compare l’ordre des destinations avec les cartes de l’accueil et contrôle la confirmation de sortie.
+
+Pour naviguer hors ligne, conserver l’arborescence et ouvrir `index.html`. Une fiche téléchargée seule reste utilisable sans barre de navigation.
