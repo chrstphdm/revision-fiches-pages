@@ -28,6 +28,9 @@ TEST = r"""
 <script>
 try {
  const a=(condition,message)=>{if(!condition)throw Error(message)};
+ const expected=STORAGE.endsWith('collection-pilot.v1')?32:39;
+ const expectedPhotos=expected===32?19:25;
+ const expectedPhotoQuestions=expected===32?26:33;
  const fit=()=>a(document.documentElement.scrollWidth<=innerWidth+1,'Débordement horizontal');
  const click=s=>{const e=document.querySelector(s);a(e,'Contrôle absent : '+s);e.click()};
  const selectAnswer=answerText=>{const b=[...document.querySelectorAll('[data-answer]')].find(e=>session.options[Number(e.dataset.answer)]===answerText);a(b,'Choix absent');b.click()};
@@ -56,17 +59,17 @@ try {
  clean();fit();
  if(STORAGE.endsWith('collection-pilot.v1')){a(document.querySelectorAll('.theme-document').length===4,'4 photos des thèmes');a(getComputedStyle(document.querySelector('header')).backgroundColor==='rgb(40, 48, 68)','En-tête Collection');a(document.querySelector('.theme-credits'),'Crédits photos des thèmes')}
  a(document.querySelectorAll('.trail li').length===4,'Frise accueil');
- click('#start');fit();testOrder();a(session.ids.length===32,'32 questions');
+ click('#start');fit();testOrder();a(session.ids.length===expected,'Nombre de questions');
  const q0=BY.get(session.ids[0]);const prompt0=document.querySelector('#question').textContent;
  choose(q0.options.find(x=>x!==q0.answer));
  a(document.querySelector('#feedback').textContent.includes('Pas encore'),'Erreur');
  choose(q0.answer);
  a(!document.querySelector('.choices'),'Les anciens choix doivent disparaître');
- a(document.querySelector('#feedback').textContent.includes('Correction de la question 1 / 32'),'Correction identifiée');
+ a(document.querySelector('#feedback').textContent.includes('Correction de la question 1 / '+expected),'Correction identifiée');
  a(document.querySelector('#question').textContent===prompt0,'Question conservée');
  a(document.querySelector('.correction-grid .visual'),'Illustration de correction');
- a(Object.keys(PHOTOS).length===19,'19 photographies');
- a(Q.filter(q=>q.photo).length===26,'26 questions avec photographie');
+ a(Object.keys(PHOTOS).length===expectedPhotos,'Nombre de photographies');
+ a(Q.filter(q=>q.photo).length===expectedPhotoQuestions,'Questions avec photographie');
  a(document.querySelector('.document-photo img').src.startsWith('data:image/webp;base64,'),'Photo autonome');
  a(document.querySelector('.document-observe'),'Observation guidée');
  a(document.querySelector('.correction-grid #next'),'Suite disponible près de la correction');
@@ -83,7 +86,7 @@ try {
  click('#return-current');a(shownIndex()===1,'Retour question en cours');
  a(JSON.stringify([session.results,session.attempts,session.options,state.stats])===savedAttempt,'Tentative préservée');
  click('#previous');click('#next');a(shownIndex()===1,'Retour via suivant');
- for(let i=1;i<32;i++){
+ for(let i=1;i<expected;i++){
    const q=BY.get(session.ids[session.index]);
    a(document.querySelector('[aria-current=step] .trail-name').textContent===chapters.find(c=>c.id===q.theme).short,'Période active');
    if(q.promptVisual){
@@ -112,8 +115,8 @@ try {
  // L'évaluation complète doit accepter chaque bonne réponse exactement une fois,
  // sans qu'une sélection (modifiée ou non) soit prise pour une validation.
  clean();mode='exam';size='all';mixed=true;begin();fit();
- a(session.ids.length===32,'Évaluation complète');
- for(let i=0;i<32;i++){
+ a(session.ids.length===expected,'Évaluation complète');
+ for(let i=0;i<expected;i++){
    const q=BY.get(session.ids[session.index]);
    const originalIndex=session.index;
    const wrong=q.options.find(x=>x!==q.answer);
@@ -126,9 +129,9 @@ try {
    a(session.results.at(-1).chosen===q.answer&&session.results.at(-1).correct,'Bonne réponse exacte enregistrée');
    click('#next');fit();
  }
- a(screen==='summary'&&document.querySelector('.stats').textContent.includes('32/32'),'32/32 en évaluation complète mélangée');
- a(document.querySelectorAll('[data-result-status="correct"]').length===32&&document.querySelectorAll('[data-result-status="incorrect"],[data-result-status="unanswered"]').length===0,'32 bonnes réponses distinctes au bilan');
- click('#home');click('#resume');a(document.querySelector('.stats').textContent.includes('32/32'),'Dernier bilan disponible');
+ a(screen==='summary'&&document.querySelector('.stats').textContent.includes(expected+'/'+expected),'Score parfait en évaluation complète mélangée');
+ a(document.querySelectorAll('[data-result-status="correct"]').length===expected&&document.querySelectorAll('[data-result-status="incorrect"],[data-result-status="unanswered"]').length===0,'Toutes les bonnes réponses distinctes au bilan');
+ click('#home');click('#resume');a(document.querySelector('.stats').textContent.includes(expected+'/'+expected),'Dernier bilan disponible');
  a(session.results.every(r=>r.chosen===BY.get(r.id).answer),'Toutes les réponses exactes traçables');
  // Une non-réponse et une vraie erreur sont des catégories distinctes.
  clean();mode='exam';begin(['gaulois-1','gaulois-2','gaulois-3']);
@@ -156,19 +159,20 @@ with tempfile.TemporaryDirectory() as d:
     # Load every embedded photo in one document. The load event waits for actual
     # image transfers/decoding instead of racing headless virtual time.
     media=json.loads(re.search(r'^const PHOTOS=(.*);$',html,re.M).group(1))
+    assert len(media)==(19 if PAGE.parent.name=='essais' else 25)
     proof=Path(d)/'media.html'
     tags=''.join(f'<img src="{photo["src"]}" data-width="{photo["width"]}" data-height="{photo["height"]}" alt="{html_lib.escape(key)}">' for key,photo in media.items())
     proof.write_text('<!doctype html><html><body>'+tags+"""<script>
 window.addEventListener('load',()=>{
  const images=[...document.images];
- document.documentElement.dataset.photoCheck=images.length===19&&images.every(img=>img.complete&&img.naturalWidth===Number(img.dataset.width)&&img.naturalHeight===Number(img.dataset.height))?'ok':'failed';
+ document.documentElement.dataset.photoCheck=images.length===document.querySelectorAll('img[data-width]').length&&images.every(img=>img.complete&&img.naturalWidth===Number(img.dataset.width)&&img.naturalHeight===Number(img.dataset.height))?'ok':'failed';
 });
 </script></body></html>""")
     cmd=[CHROME,'--headless','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-first-run',f'--user-data-dir={d}/photo-check','--dump-dom',proof.as_uri()]
     result=subprocess.run(cmd,capture_output=True,text=True,timeout=60)
     if 'data-photo-check="ok"' not in result.stdout:
         raise SystemExit('Échec du décodage des photographies')
-    print('19 photographies décodées par Chrome : OK')
+    print(f'{len(media)} photographies décodées par Chrome : OK')
     # Traditional headless captures allow a visual review of actual rendered screens.
     screenshots=os.environ.get('SCREENSHOTS')
     if screenshots:
@@ -182,6 +186,8 @@ window.addEventListener('load',()=>{
             ('amphitheatre-portrait',768,1024,'monuments-5',True),
             ('argile-mobile',390,844,'ecriture-3',True),
         ]
+        if PAGE.parent.name!='essais':
+            scenarios.extend([('maison-gauloise',768,1024,'gaulois-7',True),('reddition',1024,768,'conquete-5',True),('villa',768,1024,'conquete-9',True),('ville',1024,768,'monuments-12',True)])
         def shot(scenario):
             name,width,height,qid,answered=scenario
             if PAGE.parent.name=='essais':name='collection-'+name
