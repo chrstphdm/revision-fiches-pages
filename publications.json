@@ -24,16 +24,16 @@
     "level": "CE2",
     "subject": "Mathématiques",
     "title": "Tables de multiplication",
-    "description": "Comprendre et mémoriser les tables de 0 à 10.",
+    "description": "Comprendre les tables, s’entraîner sur les calculs difficiles et recevoir des conseils.",
     "mark": "3 × 5",
     "path": "fiches/ce2/mathematiques/tables-de-multiplication.html",
-    "sha256": "95b2290ce2eeecf2534b95165e98f5040266bf9bde12cdaeed044f06968877ef",
+    "sha256": "7415c65a3d8ef5505f05d00924dbbb6130336e125f556c5aa546dfe6b07a4713",
     "review": "approved",
-    "provenance": "Activité originale autonome, sans médias de cours. Correctifs de contraste, chrono facultatif et liens thématiques.",
+    "provenance": "Activité originale autonome, sans médias de cours. Correctifs de contraste, chrono facultatif et liens thématiques. Répartition équilibrée, exclusion de zéro hors découverte et diagnostic local de séance (PR source #38).",
     "themes": [
       {
         "id": "table-0",
-        "title": "Table de 0"
+        "title": "Table de 0 (découverte)"
       },
       {
         "id": "table-1",
