@@ -6,6 +6,8 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 
 ROOT = Path(__file__).resolve().parents[1] / 'docs'
+PAGE = ROOT / os.environ.get('ANTIQUITE_PAGE','fiches/ce2/histoire/antiquite.html')
+assert PAGE.resolve().is_relative_to(ROOT.resolve()) and PAGE.is_file()
 CHROME = os.getenv('CHROME') or shutil.which('google-chrome') or shutil.which('chromium')
 if not CHROME:
     raise SystemExit('Chrome indisponible')
@@ -32,6 +34,7 @@ try {
  const testOrder=()=>a(session.ids.every((id,i)=>i===0||RANK.get(session.ids[i-1])<RANK.get(id)),'Ordre chronologique');
  const clean=()=>{state.sessions={};state.stats={};selected=new Set(Object.keys(THEMES));mode='train';size='all';mixed=false;home()};
  clean();fit();
+ if(STORAGE.endsWith('collection-pilot.v1')){a(document.querySelectorAll('.theme-document').length===4,'4 photos des thèmes');a(getComputedStyle(document.querySelector('header')).backgroundColor==='rgb(40, 48, 68)','En-tête Collection');a(document.querySelector('.theme-credits'),'Crédits photos des thèmes')}
  a(document.querySelectorAll('.trail li').length===4,'Frise accueil');
  click('#start');fit();testOrder();a(session.ids.length===32,'32 questions');
  const q0=BY.get(session.ids[0]);const prompt0=document.querySelector('#question').textContent;
@@ -77,7 +80,7 @@ try {
  const scoreSnapshot=JSON.stringify([session.results,state.stats]);click('#previous');fit();a(reviewing(),'Relecture depuis bilan');click('#next');a(screen==='summary','Retour bilan');a(JSON.stringify([session.results,state.stats])===scoreSnapshot,'Bilan inchangé');
  click('#home');size=5;mode='train';state.stats={'monuments-11':{due:0,errors:99,streak:0}};begin();testOrder();
  a(session.ids.includes('monuments-11'),'Priorité adaptative');
- home();mode='exam';size=5;mixed=false;begin();testOrder();a(!document.querySelector('.trail').textContent.includes('3300'),'Dates masquées en examen');
+ home();mode='exam';size=5;mixed=false;render();a(!document.querySelector('.theme-document'),'Pas de photos de thèmes en évaluation');begin();testOrder();a(!document.querySelector('.trail').textContent.includes('3300'),'Dates masquées en examen');
  const saved=JSON.stringify(state.stats);
  for(let i=0;i<5;i++){
   const q=BY.get(session.ids[session.index]);choose(q.answer);
@@ -93,7 +96,7 @@ try {
 """
 with tempfile.TemporaryDirectory() as d:
     p=Path(d)/'antiquite.html'
-    html=(ROOT/'fiches/ce2/histoire/antiquite.html').read_text()
+    html=PAGE.read_text()
     p.write_text(html.replace('</body>', TEST+'</body>'))
     for width,height in [(1024,768),(768,1024),(390,844)]:
         cmd=[CHROME,'--headless','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-first-run',f'--window-size={width},{height}',f'--user-data-dir={d}/profile-{width}','--dump-dom',p.as_uri()]
@@ -122,6 +125,8 @@ window.addEventListener('load',()=>{
     if screenshots:
         dest=Path(screenshots).resolve();dest.mkdir(parents=True,exist_ok=True)
         scenarios=[
+            ('accueil-paysage',1024,768,None,False),
+            ('accueil-portrait',768,1024,None,False),
             ('argile-paysage',1024,768,'ecriture-3',True),
             ('hieroglyphes-portrait',768,1024,'ecriture-5',True),
             ('monument-question',1024,768,'monuments-1',False),
@@ -130,11 +135,15 @@ window.addEventListener('load',()=>{
         ]
         def shot(scenario):
             name,width,height,qid,answered=scenario
+            if PAGE.parent.name=='essais':name='collection-'+name
             file=Path(d)/f'{name}.html'
-            js=f"<script>state.sessions={{}};state.stats={{}};mode='train';selected=new Set(Object.keys(THEMES));size='all';begin(['{qid}']);"+("setTimeout(()=>{answer(BY.get(session.ids[session.index]).answer);window.scrollTo(0,0)},150);" if answered else '')+"</script>"
+            js=f"<script>state.sessions={{}};state.stats={{}};mode='train';selected=new Set(Object.keys(THEMES));size='all';"+(f"begin(['{qid}']);" if qid else 'home();')+("setTimeout(()=>{answer(BY.get(session.ids[session.index]).answer);window.scrollTo(0,0)},150);" if answered else '')+"</script>"
             file.write_text(html.replace('</body>',js+'</body>'))
             cmd=[CHROME,'--headless','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-first-run','--hide-scrollbars',f'--window-size={width},{height}',f'--user-data-dir={d}/shot-{name}','--virtual-time-budget=2000',f'--screenshot={dest}/{name}.png',file.as_uri()]
             subprocess.run(cmd,capture_output=True,check=True,timeout=60)
             assert (dest/f'{name}.png').stat().st_size>5000
             print(f'Capture {name} : OK')
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:list(pool.map(shot,scenarios))
+
+if not os.environ.get('ANTIQUITE_PAGE') and (ROOT/'essais/antiquite-collection.html').is_file():
+    subprocess.run([__import__('sys').executable, __file__], env={**os.environ,'ANTIQUITE_PAGE':'essais/antiquite-collection.html'}, check=True)
