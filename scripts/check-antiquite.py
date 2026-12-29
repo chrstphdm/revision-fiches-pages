@@ -59,8 +59,8 @@ try {
  choose('La Gaule');click('#next');neutral();
  home();mode='exam';begin(['gaulois-1']);neutral();
  clean();fit();
- if(pilot){a(document.querySelectorAll('.theme-document').length===4,'4 photos des thèmes');a(getComputedStyle(document.querySelector('header')).backgroundColor==='rgb(40, 48, 68)','En-tête Collection');a(document.querySelector('.theme-credits'),'Crédits photos des thèmes')}
- a(document.querySelectorAll('.trail li').length===(pilot?0:4),'Frise accueil');
+ {a(document.querySelectorAll('.theme-document').length===4,'4 photos des thèmes');a(getComputedStyle(document.querySelector('header')).backgroundColor==='rgb(40, 48, 68)','En-tête Collection');a(document.querySelector('.theme-credits'),'Crédits photos des thèmes')}
+ a(document.querySelectorAll('.trail li').length===0,'Frise réservée à la séance');
  click('#start');fit();testOrder();a(session.ids.length===expected,'Nombre de questions');
  const q0=BY.get(session.ids[0]);const prompt0=document.querySelector('#question').textContent;
  choose(q0.options.find(x=>x!==q0.answer));

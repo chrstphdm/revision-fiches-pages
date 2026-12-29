@@ -73,13 +73,16 @@ function arithmetic(mode) {
       await page.goto(catalogue);
       assert.equal(await page.locator('#resume:visible').count(),0);
       assert.equal(await page.locator('.activity').count(),entries.filter(e=>e.distribution!=='pilot').length);
-      assert.equal(await page.locator('details[open]').count(),0);
-      assert(await page.locator('summary').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().bottom<=innerHeight)));
+      assert.equal(await page.locator('main details[open]').count(),0);
+      assert(await page.locator('main summary').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().bottom<=innerHeight)));
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       if (process.env.SCREENSHOTS)
         await page.screenshot({path:path.join(process.env.SCREENSHOTS,'catalogue-'+width+'.png')});
-      for (const summary of await page.locator('details summary').all()) await summary.tap();
+      for (const summary of await page.locator('main details summary').all()) await summary.tap();
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      const thumbnails=page.locator('main details a img');
+      assert.equal(await thumbnails.count(),entries.reduce((n,e)=>n+(e.themes?.length||0),0));
+      await thumbnails.evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
       assert(await page.locator('main a[href],main summary').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44)));
     }
     const links = await page.locator('main a[href*=".html"]').evaluateAll(as=>as.map(a=>a.href));
@@ -168,7 +171,7 @@ function arithmetic(mode) {
     await page.waitForSelector('#resume');
     for (const [width,height] of [[390,844],[768,1024],[1024,768]]) {
       await page.setViewportSize({width,height});
-      assert(await page.locator('summary').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().bottom<=innerHeight)));
+      assert(await page.locator('main summary').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().bottom<=innerHeight)));
       if (process.env.SCREENSHOTS)
         await page.screenshot({path:path.join(process.env.SCREENSHOTS,'reprise-'+width+'.png')});
     }

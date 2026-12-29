@@ -6,9 +6,9 @@
     "description": "Additions et soustractions, colonne par colonne.",
     "mark": "123 + 45",
     "path": "fiches/ce2/mathematiques/calcul-pose.html",
-    "sha256": "7dd6ba46318d19099efe9073a6d84055b930e79b82eed11eb25c7653e784d2da",
+    "sha256": "c334722e576dc9542d2ea6b349991565b011b6868ed4220d6c5a2661e6bebc72",
     "review": "approved",
-    "provenance": "Activité originale autonome, sans médias de cours. Correctifs de navigation, saisie et validation.",
+    "provenance": "Activité originale autonome, sans médias de cours. Correctifs de navigation, saisie et validation. Charte Collection avec Jost sous SIL OFL. Vignettes originales intégrées.",
     "themes": [
       {
         "id": "additions",
@@ -29,9 +29,9 @@
     "description": "Comprendre les tables, s’entraîner sur les calculs difficiles et recevoir des conseils.",
     "mark": "3 × 5",
     "path": "fiches/ce2/mathematiques/tables-de-multiplication.html",
-    "sha256": "209d6c24a37eb41ece98930876830878d2cd5ccc7995508d218d2081f05f89ff",
+    "sha256": "5220900abe2233fa2bad58e1c21470dbae0c11fa2effff4ca61547726dcb6c5b",
     "review": "approved",
-    "provenance": "Activité originale autonome, sans médias de cours. Correctifs de contraste, chrono facultatif et liens thématiques. Répartition équilibrée, exclusion de zéro hors découverte et diagnostic local de séance (PR source #38).",
+    "provenance": "Activité originale autonome, sans médias de cours. Correctifs de contraste, chrono facultatif et liens thématiques. Répartition équilibrée, exclusion de zéro hors découverte et diagnostic local de séance (PR source #38). Charte Collection avec Jost sous SIL OFL. Vignettes originales intégrées.",
     "themes": [
       {
         "id": "table-0",
@@ -88,9 +88,9 @@
     "description": "Découvrir les écritures, l’habitat gaulois, la conquête, les villas, les repas, les mosaïques et la ville romaine.",
     "mark": "3300 av. J.-C.",
     "path": "fiches/ce2/histoire/antiquite.html",
-    "sha256": "d529b7a5ed45aec6f43afca4f61c4623710f9b4fd0612e6ba558edcc098248bd",
+    "sha256": "6515fe29c18ac3a7fe5298a95fa05b3be3637d61f7433141e15508e7a560d043",
     "review": "approved",
-    "provenance": "Textes et schémas originaux. 39 questions et 25 documents crédités et intégrés. Sources et licences détaillées dans la fiche et PHOTOGRAPHIES-ANTIQUITE.md.",
+    "provenance": "Textes et schémas originaux. 39 questions et 25 documents crédités et intégrés. Sources et licences détaillées dans la fiche et PHOTOGRAPHIES-ANTIQUITE.md. Charte Collection avec Jost sous SIL OFL. Vignettes issues des documents crédités.",
     "themes": [
       {
         "id": "ecriture",
@@ -120,9 +120,9 @@
     "description": "Villes, fleuves, reliefs, voisins, drapeaux et lecture de carte.",
     "mark": "Atlas",
     "path": "fiches/ce2/geographie/geographie.html",
-    "sha256": "54cd50e5ecf2d858f579a24caf1dc6ff933af858a189c545f10c606eadf0c82c",
+    "sha256": "6219551af516fcc1bf0b7310a6540aafa1768b23538bc356f3cf0ff32bd14b57",
     "review": "approved",
-    "provenance": "Fonds IGN 2016, Licence ouverte Etalab, adaptés. Photos Wikimedia Commons sous CC BY/CC BY-SA, crédits et licences intégrés. Photographie de la pyramide du Louvre exclue par prudence. Aucun document scolaire brut.",
+    "provenance": "Fonds IGN 2016, Licence ouverte Etalab, adaptés. Photos Wikimedia Commons sous CC BY/CC BY-SA, crédits et licences intégrés. Photographie de la pyramide du Louvre exclue par prudence. Aucun document scolaire brut. Charte Collection avec Jost sous SIL OFL. Vignettes originales intégrées.",
     "themes": [
       {
         "id": "villes",
