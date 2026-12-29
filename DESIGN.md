@@ -1,0 +1,2 @@
+# Catalogue
+Prolonger le cahier numérique des fiches : fond bleu-gris #edf3f4, encre #193947, action #17546a, blanc, bordures #c1d1d6, focus #a66012. La page est un sommaire de cahier, pas un tableau de bord. Organisation niveau puis matière; chaque exercice est une ligne entière cliquable, avec un aperçu typographique du type d'exercice, son intitulé et une phrase utile. Contrôles de 48px minimum, police système locale, espacement 8–24px, pas d'animation obligatoire. Le catalogue ne doit jamais montrer de liens factices.
