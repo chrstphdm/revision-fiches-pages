@@ -38,7 +38,7 @@ main { padding:clamp(12px,2.4vw,28px); }
 .group { flex-wrap:wrap; }
 .primary:disabled { background:#dce5e4; border-color:#dce5e4; color:#506a72; opacity:1; }
 @media(max-width:720px) { .mode-nav { max-width:none; } .mode-nav button { font-size:15px; } .group { gap:5px; } .group span { width:clamp(12px,3.5vw,19px); height:clamp(12px,3.5vw,19px); } }
-</style>
+.keypad button.primary:disabled{background:#dce5e4;border-color:#dce5e4;color:#506a72;opacity:1;cursor:default}</style>
 </head>
 <body>
 <main>
@@ -136,6 +136,8 @@ try{state=Tables.normalize(JSON.parse(localStorage.getItem(STORE)||'null'));loca
 catch(e){try{localStorage.setItem(STORE,JSON.stringify(Tables.defaults()));state=Tables.defaults()}catch(e2){storage=false;state=Tables.defaults()}}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state));storage=true}catch(e){storage=false}storageStatus()}
 function storageStatus(){$('storageStatus').textContent=storage?'Progrès enregistrés sur cet appareil':'Stockage indisponible : progrès temporaires'}
+const deepTable=new URLSearchParams(location.search).get('theme');
+if(/^table-(?:10|[0-9])$/.test(deepTable||''))state.tables=[Number(deepTable.slice(6))];
 let mode='discover',groups=4,per=state.tables.includes(3)?3:state.tables[0],shownTable=per,session=null,screen='setup',format='product',length=12,resetPending=false;
 const fmt=(a,b)=>a+' × '+b+' = '+(a*b);
 const escape=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -177,7 +179,7 @@ function begin(challenge=false){
  const queue=kind==='train'?Tables.trainingPlan(state,state.tables,length,now):Tables.testPlan(state.tables,kind==='challenge'?66:length);
  session={kind,queue,index:0,answers:[],q:null,value:'',hint:false,phase:'answer',tries:{},target:queue.length,started:now,shown:now,expired:false,timer:null};
  screen='session';
- if(challenge)session.timer=setTimeout(()=>{if(screen==='session'&&session&&session.kind==='challenge'){session.expired=true;finish()}},60000);
+ if(challenge){session.clock=setInterval(()=>{const t=$('remaining');if(t&&session?.kind==='challenge')t.textContent=Math.max(0,Math.ceil((60000-(Date.now()-session.started))/1000))+' s'},1000);session.timer=setTimeout(()=>{if(screen==='session'&&session&&session.kind==='challenge'){session.expired=true;finish()}},60000);}
  newCard();render();
 }
 function newCard(){
@@ -192,7 +194,7 @@ function formula(q,v){
 function keypad(){return '<div class="keypad" aria-label="Clavier numérique">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button data-digit="'+n+'">'+n+'</button>').join('')+'<button class="erase" data-action="erase" aria-label="Effacer le dernier chiffre">⌫</button><button data-digit="0">0</button><button id="submitAnswer" class="primary" data-action="answer" '+(!session.value?'disabled':'')+'>Valider</button></div>'}
 function renderQuestion(){
  const s=session;if(!s||!s.q)return;const train=s.kind==='train',challenge=s.kind==='challenge';
- const progress=challenge?'Défi d’une minute · '+s.answers.length+' réponses':(s.index+1)+' / '+s.queue.length+' calculs';
+ const progress=challenge?'Défi · <span id="remaining">'+Math.max(0,Math.ceil((60000-(Date.now()-s.started))/1000))+' s</span> · '+s.answers.length+' réponses':(s.index+1)+' / '+s.queue.length+' calculs';
  let inner='<section class="card practice"><div class="session-top"><strong>'+progress+'</strong><button data-action="finish" class="quiet">Terminer</button></div>';
  if(!challenge)inner+='<div class="progress" role="progressbar" aria-valuenow="'+s.index+'" aria-valuemax="'+s.queue.length+'" aria-label="Calculs terminés"><div style="width:'+100*s.index/s.queue.length+'%"></div></div>';
  if(s.phase==='feedback'){
@@ -220,7 +222,7 @@ function submit(skip=false){
 function next(){session.index++;newCard();if(screen==='session')renderQuestion()}
 function finish(){
  if(!session||screen!=='session')return;
- if(session.timer)clearTimeout(session.timer);
+ if(session.timer)clearTimeout(session.timer);if(session.clock)clearInterval(session.clock);
  const answers=session.answers;const total=answers.length,correct=answers.filter(a=>a.autonomous).length;
  if(total){state.history.push({mode:session.kind,total,correct,time:Date.now()});state.history=state.history.slice(-30);save()}
  screen='summary';render();
@@ -267,5 +269,5 @@ document.addEventListener('keydown',e=>{
 render();
 })();
 </script>
-</body>
+<script>if(location.protocol!=='file:'){const a=document.createElement('a');a.href='../../../index.html';a.textContent='Toutes les fiches';a.style.cssText='display:flex;align-items:center;min-height:48px;margin:6px auto 16px;max-width:920px;padding:0 12px;color:#17546a;font:600 16px system-ui';document.body.append(a)}</script></body>
 </html>

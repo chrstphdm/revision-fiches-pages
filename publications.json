@@ -6,9 +6,19 @@
     "description": "Additions et soustractions, colonne par colonne.",
     "mark": "123 + 45",
     "path": "fiches/ce2/mathematiques/calcul-pose.html",
-    "sha256": "0e8d0764afc189d56721db56c4bc83449579eb0aed49880df94785fa4a7bc038",
+    "sha256": "51fc42c3aea4ce2db27258fa1ccb39a7bd1dd7554e8383c9eb79b6a9c122cbc0",
     "review": "approved",
-    "provenance": "Activité originale, export autonome sans médias de cours. Version de test."
+    "provenance": "Activité originale autonome, sans médias de cours. Correctifs de navigation, saisie et validation.",
+    "themes": [
+      {
+        "id": "additions",
+        "title": "Additions"
+      },
+      {
+        "id": "soustractions",
+        "title": "Soustractions"
+      }
+    ]
   },
   {
     "level": "CE2",
@@ -17,8 +27,83 @@
     "description": "Comprendre et mémoriser les tables de 0 à 10.",
     "mark": "3 × 5",
     "path": "fiches/ce2/mathematiques/tables-de-multiplication.html",
-    "sha256": "db141f3a6031c2cbb19aabb2a4e26f5b1b2eb3cde76bb43f168c2ea8700e8f7d",
+    "sha256": "95b2290ce2eeecf2534b95165e98f5040266bf9bde12cdaeed044f06968877ef",
     "review": "approved",
-    "provenance": "Activité originale, export autonome sans médias de cours. Version de test."
+    "provenance": "Activité originale autonome, sans médias de cours. Correctifs de contraste, chrono facultatif et liens thématiques.",
+    "themes": [
+      {
+        "id": "table-0",
+        "title": "Table de 0"
+      },
+      {
+        "id": "table-1",
+        "title": "Table de 1"
+      },
+      {
+        "id": "table-2",
+        "title": "Table de 2"
+      },
+      {
+        "id": "table-3",
+        "title": "Table de 3"
+      },
+      {
+        "id": "table-4",
+        "title": "Table de 4"
+      },
+      {
+        "id": "table-5",
+        "title": "Table de 5"
+      },
+      {
+        "id": "table-6",
+        "title": "Table de 6"
+      },
+      {
+        "id": "table-7",
+        "title": "Table de 7"
+      },
+      {
+        "id": "table-8",
+        "title": "Table de 8"
+      },
+      {
+        "id": "table-9",
+        "title": "Table de 9"
+      },
+      {
+        "id": "table-10",
+        "title": "Table de 10"
+      }
+    ]
+  },
+  {
+    "level": "CE2",
+    "subject": "Histoire",
+    "title": "L’Antiquité",
+    "description": "Découvrir les premières écritures, les Gaulois, la conquête et les monuments.",
+    "mark": "3300 av. J.-C.",
+    "path": "fiches/ce2/histoire/antiquite.html",
+    "sha256": "ab8c367b282c6a0ced17cf34721dbc57dcaf3baaa7f31dd9fd1dfc2e3ebe346c",
+    "review": "approved",
+    "provenance": "Textes et schémas pédagogiques originaux, autonomes. Aucun document scolaire ni média externe.",
+    "themes": [
+      {
+        "id": "ecriture",
+        "title": "La naissance de l’écriture"
+      },
+      {
+        "id": "gaulois",
+        "title": "Les Gaulois"
+      },
+      {
+        "id": "conquete",
+        "title": "La conquête romaine"
+      },
+      {
+        "id": "monuments",
+        "title": "La ville et les monuments"
+      }
+    ]
   }
 ]

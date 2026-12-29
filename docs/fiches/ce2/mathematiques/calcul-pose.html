@@ -31,13 +31,13 @@ button:disabled { cursor:default; }
 .primary:disabled { background:#dce5e4; color:#506a72; opacity:1; }
 .status { overflow-wrap:anywhere; }
 @media(max-width:720px) { .tabs { max-width:none; } .tabs button { font-size:15px; } .keypad { grid-template-columns:repeat(4,minmax(0,1fr)); } .board { grid-template-columns:24px repeat(var(--n),minmax(0,1fr)); } }
-</style>
+@media(max-width:720px){.status{min-height:0;padding:10px;margin-bottom:8px}.wrap{padding-top:10px}.header{margin-bottom:8px}.types{margin-bottom:10px;padding-bottom:8px}.board .digit{height:48px}.board .note{height:34px}.prompt{margin:4px 0 9px}.card{padding:12px}.keypad{margin:8px 0}.keypad button{min-height:48px}}</style>
 </head>
 <body>
 <main class="wrap">
 <header class="header"><h1>Calcul posé</h1><span class="subtle">Mathématiques · CE2</span></header>
-<nav class="tabs" aria-label="Modes"><button data-mode="discover" class="on">Découvrir</button><button data-mode="practice">S’entraîner</button><button data-mode="exam">Évaluation</button></nav>
-<div id="types" class="types" aria-label="Opérations"><button data-type="mix" class="on">Les deux</button><button data-type="add">Additions</button><button data-type="sub">Soustractions</button></div>
+<nav class="tabs" aria-label="Modes"><button data-mode="discover" class="on" aria-pressed="true">Découvrir</button><button data-mode="practice" aria-pressed="false">S’entraîner</button><button data-mode="exam" aria-pressed="false">Évaluation</button></nav>
+<div id="types" class="types" aria-label="Opérations"><button data-type="mix" class="on" aria-pressed="true">Les deux</button><button data-type="add" aria-pressed="false">Additions</button><button data-type="sub" aria-pressed="false">Soustractions</button></div>
 <div id="main"></div>
 </main>
 <script>
@@ -82,8 +82,8 @@ function grade(p,entered,notes,result){
 let mode='discover',type='mix',index=0,limit=8,problem,mod,notes,rows,results,active=null,phase='pose',col=0,history=[],seen=new Set(),locked=false,firstTry=true,feedback='',tone='',lessonStep=0,detect='';
 const main=$('#main');
 function escape(s){return String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))}
-function changeMode(m){mode=m;lessonStep=0;detect='';document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x.dataset.mode===mode));if(m==='discover')renderLesson();else start()}
-function changeType(t){type=t;document.querySelectorAll('[data-type]').forEach(x=>x.classList.toggle('on',x.dataset.type===type));if(mode==='discover')renderLesson();else start()}
+function changeMode(m){if(m===mode)return;if(mode!=='discover'&&index<limit&&!confirm('Changer de mode et quitter cette série ?'))return;mode=m;lessonStep=0;detect='';document.querySelectorAll('[data-mode]').forEach(x=>{x.classList.toggle('on',x.dataset.mode===mode);x.setAttribute('aria-pressed',String(x.dataset.mode===mode))});if(m==='discover')renderLesson();else start()}
+function changeType(t){if(t===type)return;if(mode!=='discover'&&index<limit&&!confirm('Changer de type et quitter cette série ?'))return;type=t;document.querySelectorAll('[data-type]').forEach(x=>{x.classList.toggle('on',x.dataset.type===type);x.setAttribute('aria-pressed',String(x.dataset.type===type))});if(mode==='discover')renderLesson();else start()}
 document.querySelectorAll('[data-mode]').forEach(x=>x.addEventListener('click',()=>changeMode(x.dataset.mode)));
 document.querySelectorAll('[data-type]').forEach(x=>x.addEventListener('click',()=>changeType(x.dataset.type)));
 function start(){index=0;history=[];seen=new Set();limit=mode==='exam'?8:6;newProblem()}
@@ -131,7 +131,7 @@ function renderExercise(){
   main.querySelectorAll('[data-cell]').forEach(el=>{el.addEventListener('click',()=>select(el.dataset.cell));el.addEventListener('focus',()=>select(el.dataset.cell))});
   main.querySelectorAll('[data-key]').forEach(el=>el.addEventListener('click',()=>enter(el.dataset.key)));
   $('#submit').onclick=submit;if($('#hint'))$('#hint').onclick=hint;
-  if(mode==='practice'&&phase==='pose')select('0:'+(mod.n-String(problem.nums[0]).length));
+  if((mode==='practice'||mode==='exam')&&phase==='pose')select('0:'+(mod.n-String(problem.nums[0]).length));
   else if(mode==='practice'&&phase==='calc')select('res:'+col);
 }
 function select(key){if(!editable(key))return;active=key;main.querySelectorAll('[data-cell]').forEach(x=>x.classList.toggle('selected',x.dataset.cell===key))}
@@ -139,7 +139,7 @@ function nextKey(key){let [r,c]=key.split(':');c=+c;if(r==='res')return c>0?'res
 function enter(k){if(!active||!editable(active))return;const el=main.querySelector('[data-cell="'+active+'"]');if(!el)return;
   let v=k==='⌫'?'':k;
   if(active.startsWith('note:')&&problem.op==='−'&&val(active).length===1&&k!=='⌫')v=val(active)+k;
-  put(active,v);el.value=v;el.classList.remove('error');if(k!=='⌫'&&!active.startsWith('note:')){let next=nextKey(active);if(next&&editable(next))select(next)}
+  put(active,v);el.value=v;el.classList.remove('error');if(k!=='⌫'&&!active.startsWith('note:')){let next=nextKey(active);if(next&&editable(next)){select(next);const nextCell=main.querySelector('[data-cell="'+next+'"]');if(nextCell)nextCell.focus({preventScroll:true})}}
 }
 document.addEventListener('keydown',e=>{if(mode==='discover'||!active)return;if(/^[0-9]$/.test(e.key)){e.preventDefault();enter(e.key)}else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();enter('⌫')}else if(e.key==='Enter'&&document.activeElement?.matches('[data-cell]')){e.preventDefault();submit()}});
 function msg(text,style=''){feedback=text;tone=style;let el=$('#feedback');el.textContent=text;el.className='status '+style}
@@ -149,7 +149,7 @@ function hint(){
 }
 function submit(){
   if(mode==='exam'){
-    if(rows.some(r=>!r.some(x=>x!==''))||!results.some(x=>x!=='')){msg('Remplis les nombres et le résultat avant de valider.','bad');return}
+    if(rows.some((r,i)=>r.some((x,c)=>mod.rows[i][c]!==''&&x===''))||!results.some(x=>x!=='')){msg('Remplis les nombres et le résultat avant de valider.','bad');return}
     const g=grade(problem,rows,notes,results);history.push({p:problem,g,entered:results.join('').replace(/^0+(?=\d)/,'')});advance();return
   }
   if(phase==='pose'){
@@ -179,7 +179,9 @@ function summary(){
   $('#again').onclick=start;
 }
 window.CalculPose={model,generate,grade,checkPose,digits};
-renderLesson();
+const deep=new URLSearchParams(location.search).get('theme');
+if(deep==='additions')changeType('add');else if(deep==='soustractions')changeType('sub');else renderLesson();
+if(location.protocol!=='file:'){const a=document.createElement('a');a.href='../../../index.html';a.textContent='Toutes les fiches';a.className='subtle';a.style.cssText='color:#17546a;min-height:44px;display:inline-flex;align-items:center';document.querySelector('.header').append(a)}
 </script>
 </body>
 </html>
