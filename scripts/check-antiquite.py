@@ -121,7 +121,7 @@ window.addEventListener('load',()=>{
         def shot(scenario):
             name,width,height,qid,answered=scenario
             file=Path(d)/f'{name}.html'
-            js=f"<script>state.sessions={{}};state.stats={{}};mode='train';selected=new Set(Object.keys(THEMES));size='all';begin(['{qid}']);"+("answer(BY.get(session.ids[session.index]).answer);" if answered else '')+"</script>"
+            js=f"<script>state.sessions={{}};state.stats={{}};mode='train';selected=new Set(Object.keys(THEMES));size='all';begin(['{qid}']);"+("setTimeout(()=>answer(BY.get(session.ids[session.index]).answer),150);" if answered else '')+"</script>"
             file.write_text(html.replace('</body>',js+'</body>'))
             cmd=[CHROME,'--headless','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-first-run','--hide-scrollbars',f'--window-size={width},{height}',f'--user-data-dir={d}/shot-{name}','--virtual-time-budget=2000',f'--screenshot={dest}/{name}.png',file.as_uri()]
             subprocess.run(cmd,capture_output=True,check=True,timeout=60)

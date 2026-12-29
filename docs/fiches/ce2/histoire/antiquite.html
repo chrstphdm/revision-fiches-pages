@@ -48,6 +48,21 @@ body{background:var(--bg)}main{max-width:1070px}header{padding:9px 0 15px;border
 }
 @media(max-width:800px) and (orientation:portrait){.document-frame img,.prompt-area .document-frame img{max-height:340px}}
 @media(max-width:520px){.document-frame img,.prompt-area .document-frame img{max-height:250px}.document-photo figcaption{padding:11px 12px}.document-title{font-size:17px}}
+
+/* Keep the observation and the next action near the response on landscape tablets.
+   In portrait, read the answer, look at the photo, then continue. */
+#question:focus,#setup-title:focus{outline:none}
+.question-heading{scroll-margin-top:12px}
+.correction-grid{grid-template-areas:"copy media" "advance media";grid-template-rows:max-content 1fr;row-gap:10px}
+.correction-copy{grid-area:copy;min-width:0}
+.correction-grid>.visual{grid-area:media}
+.correction-grid>.actions{grid-area:advance;align-self:start;justify-content:flex-start;margin-top:3px}
+.correction-grid>.actions .primary{flex:0 1 270px}
+.correction-copy .document-observe{margin:11px 0 0;padding-top:10px;border-top:1px solid #afc8ad;font-size:16px;line-height:1.4}
+.correction.retry .document-observe{border-color:#ddbd88}
+@media(min-width:801px) and (orientation:landscape) and (max-height:820px){.correction-grid .document-photo figcaption{font-size:14px}.correction .correction-grid>.actions{margin-top:5px}}
+@media(max-width:800px) and (orientation:portrait){.correction-grid{grid-template-areas:"copy" "media" "advance";grid-template-rows:auto auto auto;row-gap:15px}.correction-grid>.actions{justify-content:stretch}.correction-grid>.actions .primary{flex:1}}
+@media(max-width:520px){.correction-grid{grid-template-areas:"copy" "media" "advance";grid-template-rows:auto auto auto}.correction-copy .document-observe{font-size:15px}}
 </style></head>
 <body><main><header><div><h1>L’Antiquité</h1><span class="heading-meta">Histoire · CE2</span></div><a class="back" id="catalogue" href="../../../index.html">Toutes les fiches</a></header><div id="app"></div><p class="notice" id="storage-note"></p><noscript>Active JavaScript pour utiliser les exercices.</noscript></main>
 <script>
@@ -94,7 +109,7 @@ function answer(a){if(session.displayAnswer||session.mode==='discover'||session.
  else {persist();render();$('#feedback')?.focus({preventScroll:true})}}
 function finishQuestion(correct){const q=BY.get(session.ids[session.index]),first=correct&&session.attempts.length===1&&!session.hint;
  session.results.push({id:q.id,chosen:session.attempts[0]||null,correct,first});
- if(mode==='train')updateStats(q,first);session.displayAnswer=true;persist();render();$('#feedback')?.focus({preventScroll:true});$('#question')?.scrollIntoView({block:'nearest',behavior:'auto'});
+ if(mode==='train')updateStats(q,first);session.displayAnswer=true;persist();render();$('#feedback')?.focus({preventScroll:true});$('#question')?.scrollIntoView({block:window.innerWidth<=800?'start':'nearest',behavior:'auto'});
 }
 function skip(){if(!session.displayAnswer)finishQuestion(false)}
 function next(){if(mode!=='discover'&&!session.displayAnswer)return;session.index++;session.attempts=[];session.options=[];session.hint=false;session.displayAnswer=false;if(session.index>=session.ids.length){screen='summary';session.done=true}else prepare();persist();render();focusQuestion()}
@@ -128,13 +143,13 @@ function art(id,reveal=true){
  return '<figure>'+ (reveal?'<h3>'+escape(label)+'</h3>':'')+'<svg viewBox="0 0 360 200" role="img" aria-label="'+escape(reveal?label+': '+caption:'Schéma simplifié à observer, sans nom du monument')+'" xmlns="http://www.w3.org/2000/svg"><g font-family="system-ui,sans-serif">'+shape+'</g></svg>'+(reveal?'<figcaption>'+escape(caption)+'</figcaption>':'<figcaption>Schéma original à observer.</figcaption>')+'</figure>';
 }
 // Photo credits are deliberately withheld during recognition questions.
-function learningVisual(q,reveal=true){
+function learningVisual(q,reveal=true,showCue=true){
  const p=PHOTOS[q.photo];
  if(!p)return '<div class="visual">'+art(q.visual,reveal)+'</div>';
  const image='<div class="document-frame"><img src="'+p.src+'" width="'+p.width+'" height="'+p.height+'" alt="'+escape(p.alt)+'" decoding="async"></div>';
  if(!reveal)return '<div class="visual has-document"><figure class="document-photo">'+image+'<figcaption>Observe la forme du monument.</figcaption></figure></div>';
  const diagram='<details class="document-diagram"><summary>'+(q.visual==='timeline'||q.visual==='battles'?'Voir la frise explicative':'Voir le schéma explicatif')+'</summary>'+art(q.visual,true)+'</details>';
- return '<div class="visual has-document"><figure class="document-photo">'+image+'<figcaption><strong class="document-title">'+escape(p.title)+'</strong><span class="document-context">'+escape(p.context)+'</span><span class="document-observe">'+escape(p.cue)+'</span></figcaption></figure><details class="document-credit"><summary>Crédit et source de la photo</summary><p>'+escape(p.author)+' — <a href="'+escape(p.licenseUrl)+'" target="_blank" rel="noopener noreferrer">'+escape(p.license)+'</a> · <a href="'+escape(p.source)+'" target="_blank" rel="noopener noreferrer">Document original : '+escape(p.sourceTitle)+'</a>. Photo redimensionnée et compressée.</p></details>'+diagram+'</div>';
+ return '<div class="visual has-document"><figure class="document-photo">'+image+'<figcaption><strong class="document-title">'+escape(p.title)+'</strong><span class="document-context">'+escape(p.context)+'</span>'+(showCue?'<span class="document-observe">'+escape(p.cue)+'</span>':'')+'</figcaption></figure><details class="document-credit"><summary>Crédit et source de la photo</summary><p>'+escape(p.author)+' — <a href="'+escape(p.licenseUrl)+'" target="_blank" rel="noopener noreferrer">'+escape(p.license)+'</a> · <a href="'+escape(p.source)+'" target="_blank" rel="noopener noreferrer">Document original : '+escape(p.sourceTitle)+'</a>. Photo redimensionnée et compressée.</p></details>'+diagram+'</div>';
 }
 function renderSetup(){
  let old=state.sessions[mode],available=Q.filter(q=>selected.has(q.theme)).length;
@@ -158,7 +173,7 @@ function renderSession(){
    content='<div class="correction exam" id="feedback" tabindex="-1"><div class="correction-label">'+checkIcon+'Réponse enregistrée · '+num+' / '+total+'</div><p>'+ (attempts.length?'Tu as choisi : <strong>'+escape(attempts[0])+'</strong>':'Tu as passé cette question.')+'</p><p class="muted">Les bonnes réponses et les explications seront disponibles dans ton bilan.</p>'+nextButton+'</div>';
   }else{
    const status=isDiscovery?'À découvrir':result.first?'Bien joué !':result.correct?'Tu as trouvé !':'À retenir';
-   content='<div class="correction '+(!isDiscovery&&!result.first?'retry':'')+'" id="feedback" tabindex="-1"><div class="correction-label">'+(isDiscovery?bookIcon:result.first?checkIcon:bookIcon)+(isDiscovery?'Explication de la notion ':'Correction de la question ')+num+' / '+total+'</div><div class="correction-grid"><div><p class="recall">'+status+'</p>'+(locked&&result.chosen&&result.chosen!==q.answer?'<p class="picked">Ta première réponse : '+escape(result.chosen)+'</p>':'')+'<h3>'+escape(q.answer)+'</h3><p>'+escape(q.explanation)+'</p></div>'+learningVisual(q,true)+'</div>'+nextButton+'</div>';
+   content='<div class="correction '+(!isDiscovery&&!result.first?'retry':'')+'" id="feedback" tabindex="-1"><div class="correction-label">'+(isDiscovery?bookIcon:result.first?checkIcon:bookIcon)+(isDiscovery?'Explication de la notion ':'Correction de la question ')+num+' / '+total+'</div><div class="correction-grid"><div class="correction-copy"><p class="recall">'+status+'</p>'+(locked&&result.chosen&&result.chosen!==q.answer?'<p class="picked">Ta première réponse : '+escape(result.chosen)+'</p>':'')+'<h3>'+escape(q.answer)+'</h3><p>'+escape(q.explanation)+'</p>'+(PHOTOS[q.photo]?'<p class="document-observe">'+escape(PHOTOS[q.photo].cue)+'</p>':'')+'</div>'+learningVisual(q,true,false)+nextButton+'</div></div>';
   }
  }else{
   content='<div class="prompt-area">'+(q.promptVisual?learningVisual(q,false):'')+'<div class="question-panel"><div class="choices">'+session.options.map((a,i)=>'<button data-answer="'+i+'" class="choice '+(!exam&&attempts.includes(a)&&a!==q.answer?'wrong':'')+'" '+(attempts.includes(a)?'disabled':'')+'><span class="letter" aria-hidden="true">'+String.fromCharCode(65+i)+'</span><span>'+escape(a)+'</span></button>').join('')+'</div>'+(attempts.length?'<div class="feedback bad" id="feedback" tabindex="-1" aria-live="polite">Pas encore. Essaie une autre réponse, ou regarde l’explication.</div>':'')+'<div class="actions">'+(!exam?'<button id="reveal">Voir l’explication</button>':'<button id="skip">Passer</button>')+'</div></div></div>';
