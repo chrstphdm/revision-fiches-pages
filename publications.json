@@ -1,0 +1,24 @@
+[
+  {
+    "level": "CE2",
+    "subject": "Mathématiques",
+    "title": "Calcul posé",
+    "description": "Additions et soustractions, colonne par colonne.",
+    "mark": "123 + 45",
+    "path": "fiches/ce2/mathematiques/calcul-pose.html",
+    "sha256": "0e8d0764afc189d56721db56c4bc83449579eb0aed49880df94785fa4a7bc038",
+    "review": "approved",
+    "provenance": "Activité originale, export autonome sans médias de cours. Version de test."
+  },
+  {
+    "level": "CE2",
+    "subject": "Mathématiques",
+    "title": "Tables de multiplication",
+    "description": "Comprendre et mémoriser les tables de 0 à 10.",
+    "mark": "3 × 5",
+    "path": "fiches/ce2/mathematiques/tables-de-multiplication.html",
+    "sha256": "db141f3a6031c2cbb19aabb2a4e26f5b1b2eb3cde76bb43f168c2ea8700e8f7d",
+    "review": "approved",
+    "provenance": "Activité originale, export autonome sans médias de cours. Version de test."
+  }
+]

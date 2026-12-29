@@ -1,0 +1,2 @@
+# Catalogue public
+Bibliothèque de fiches de révision interactives sans compte, destinée aux enfants du primaire et à leurs parents. Accès direct sur tablette, extensible à d'autres classes. Les exercices publiés sont des exports distincts des sources de développement. Pas de collecte, de publicité, de données personnelles ni de documents scolaires bruts. Le catalogue ne liste que les fiches réellement disponibles; chaque version est contrôlée avant publication.

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calcul posé – CE2</title>
+<style>
+:root{color-scheme:light;--ink:#193947;--accent:#17546a;--paper:#f3f2eb;--line:#c7d9de;--pale:#eaf4f5;--green:#27724c;--orange:#a35715}*{box-sizing:border-box}body{margin:0;font:18px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--paper);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer;touch-action:manipulation;color:inherit}button:focus-visible,input:focus-visible{outline:3px solid #ecb34b;outline-offset:2px}.wrap{max-width:1120px;padding:24px 24px 36px;margin:auto}.header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}h1{font-size:clamp(25px,3.8vw,38px);letter-spacing:-.03em;line-height:1.15;margin:0}h2{font-size:24px;line-height:1.25;margin:0 0 12px}h3{font-size:20px;margin:12px 0 8px}p{margin:0 0 12px}small,.subtle{font-size:15px;color:#52717c}.tabs,.types{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 16px}.tabs button,.types button,.secondary{padding:10px 17px;border-radius:12px;border:1px solid #b1c6ca;background:white;min-height:44px;font-weight:650}.tabs button.on,.types button.on{background:var(--accent);border-color:var(--accent);color:white}.card{background:white;border:1px solid #e6e9e6;border-radius:20px;padding:24px;box-shadow:0 2px 6px #19394709}.work{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(265px,1fr);gap:14px;align-items:start}.prompt{font-size:clamp(30px,5vw,47px);font-weight:750;line-height:1.15;text-align:center;margin:10px 0 20px;letter-spacing:.015em;font-variant-numeric:tabular-nums}.board{--n:4;display:grid;grid-template-columns:30px repeat(var(--n),minmax(44px,1fr));gap:4px;max-width:430px;margin:0 auto 15px;align-items:center}.board .rank{text-align:center;font-size:15px;font-weight:700;color:#577782}.board .digit{width:100%;height:64px;border:1px solid #b6cfd5;border-radius:5px;text-align:center;font-weight:650;font-size:34px;background:#fff;color:var(--ink);padding:0;caret-color:transparent;appearance:none;-webkit-appearance:none}.board .note{height:39px;font-size:21px;color:#a25716;background:#fffdf6;border-style:dashed}.board .result{border-color:#5596a9;background:#f5fbfc}.board .divider{grid-column:2 / -1;height:4px;border-radius:3px;background:var(--ink);margin:2px 0}.board .sign{text-align:center;font-size:28px;font-weight:700}.board .digit.active{background:#fff5d8;border:2px solid #e5a436}.board .digit.selected{outline:3px solid #2c83a1;outline-offset:0}.board .digit.correct{background:#e5f4e9;border-color:#84b994}.board .digit.error{background:#fff0eb;border-color:#cf7b59}.board .digit:disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink)}.legend{text-align:center;font-size:14px;color:#5a737b}.status{border-radius:13px;background:#edf5f5;padding:15px;margin-bottom:13px;min-height:68px}.status.ok{background:#e0f3e5;color:#226746}.status.bad{background:#fff1dd;color:#854c18}.primary{border:0;border-radius:12px;padding:13px 15px;color:white;background:var(--accent);font-weight:700;min-height:52px;width:100%;font-size:18px}.primary:disabled{opacity:.5;cursor:default}.actions{display:grid;gap:9px;margin-top:12px}.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.keypad button{border:1px solid #b9ccd1;background:#f8fbfc;border-radius:11px;font-size:25px;font-weight:700;min-height:49px}.keypad button:active{background:#d7e9ef}.keypad .erase{font-size:18px}.progress{height:7px;background:#dce7e7;border-radius:8px;overflow:hidden;margin:5px 0 13px}.progress span{display:block;background:var(--accent);height:100%;transition:width .2s}.problem-line{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:15px;font-weight:650}.lesson{display:grid;grid-template-columns:1fr 1fr;gap:14px}.example{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;text-align:right;font-size:31px;line-height:1.45;display:inline-block;letter-spacing:.12em;white-space:pre}.example-line{border-bottom:3px solid var(--ink)}.example .ret{color:var(--orange);font-size:20px;letter-spacing:.24em}.example .answer{color:var(--green)}.blocks{display:flex;gap:5px;flex-wrap:wrap;margin:14px 0;align-items:center}.cube{width:20px;height:20px;border-radius:4px;background:#e6ac50;border:1px solid #b97820}.ten{width:123px;height:22px;border-radius:4px;background:repeating-linear-gradient(90deg,#559bad 0,#559bad 10px,#e6f4f4 10px,#e6f4f4 12px);border:1px solid #2e7586}.lesson-actions{display:flex;gap:10px;flex-wrap:wrap}.lesson-actions button{flex:1}.summary-row{padding:13px 0;border-bottom:1px solid #e0e9e9}.summary-row:last-child{border-bottom:0}.summary-row strong{display:block;font-size:21px}.summary-row.ok strong{color:var(--green)}.summary-row.bad strong{color:#98541e}.score{font-size:46px;font-weight:800;letter-spacing:-.03em;color:var(--accent);line-height:1.1;margin:8px 0}.result-detail{font-size:15px}.hint-btn{background:transparent;border:0;text-decoration:underline;color:var(--accent);padding:10px;min-height:44px}.guide{font-size:16px;margin-top:14px}.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:720px){.work,.lesson{grid-template-columns:1fr}.wrap{padding:15px 12px 26px}.card{padding:16px;border-radius:16px}.board .digit{height:57px;font-size:30px}.board .note{height:35px;font-size:20px}.prompt{margin:7px 0 13px}.keypad{grid-template-columns:repeat(6,1fr);gap:5px}.keypad button{min-height:47px;font-size:20px}.keypad .erase{font-size:15px}.tabs button,.types button{padding:9px 13px}.work{gap:10px}}
+/* Révision : mêmes repères visuels que les fiches QCM. */
+body { background:#edf3f4; color:#193947; -webkit-text-size-adjust:100%; }
+h1 { font-size:clamp(27px,3.8vw,38px); letter-spacing:-.025em; line-height:1.14; }
+h2 { letter-spacing:-.02em; text-wrap:balance; }
+.card { border:1px solid #dce3df; border-radius:16px; box-shadow:none; }
+button { min-height:48px; }
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible { outline:3px solid #a66012; outline-offset:3px; }
+button:disabled { cursor:default; }
+::selection { background:#c9e5e8; color:#193947; }
+@media(prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none!important; } }
+:root { --ink:#193947; --accent:#17546a; --paper:#edf3f4; --line:#c1d1d6; }
+.wrap { padding:clamp(12px,2.4vw,28px); }
+.tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); max-width:620px; gap:5px; padding:5px; background:#e6ebe7; border-radius:15px; }
+.tabs button { border-color:transparent; background:transparent; padding:8px 6px; min-height:48px; }
+.types { padding-bottom:14px; border-bottom:1px solid var(--line); }
+.types button.on { background:#e7f2f4; color:var(--accent); border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+.card { min-width:0; padding:clamp(14px,2vw,24px); }
+.board .digit { font-variant-numeric:tabular-nums; border-color:#a9bdc2; border-radius:8px; }
+.board .digit.active { border-color:#a66012; background:#fff5d8; }
+.board .digit.selected { outline-color:var(--accent); }
+.keypad button { min-height:54px; }
+.primary:disabled { background:#dce5e4; color:#506a72; opacity:1; }
+.status { overflow-wrap:anywhere; }
+@media(max-width:720px) { .tabs { max-width:none; } .tabs button { font-size:15px; } .keypad { grid-template-columns:repeat(4,minmax(0,1fr)); } .board { grid-template-columns:24px repeat(var(--n),minmax(0,1fr)); } }
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="header"><h1>Calcul posé</h1><span class="subtle">Mathématiques · CE2</span></header>
+<nav class="tabs" aria-label="Modes"><button data-mode="discover" class="on">Découvrir</button><button data-mode="practice">S’entraîner</button><button data-mode="exam">Évaluation</button></nav>
+<div id="types" class="types" aria-label="Opérations"><button data-type="mix" class="on">Les deux</button><button data-type="add">Additions</button><button data-type="sub">Soustractions</button></div>
+<div id="main"></div>
+</main>
+<script>
+'use strict';
+const $=sel=>document.querySelector(sel);
+const labels=['milliers','centaines','dizaines','unités'];
+const LETTERS=['M','C','D','U'];
+const int=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+const pick=a=>a[int(0,a.length-1)];
+function digits(n,N){return String(n).padStart(N,' ').split('').map(x=>x===' '?'':x)}
+function model(p){
+  const n=p.op==='+'?4:3;
+  const rows=p.nums.map(v=>digits(v,n));
+  const result=p.op==='+'?p.nums.reduce((a,b)=>a+b,0):p.nums[0]-p.nums[1];
+  const answer=digits(result,n); const carries=Array(n).fill(''); const details=[];
+  let carry=0;
+  if(p.op==='+'){for(let i=n-1;i>=0;i--){const ds=rows.map(r=>Number(r[i]||0)); const sum=ds.reduce((a,b)=>a+b,carry);details[i]={ds,incoming:carry,sum,output:sum%10,outgoing:Math.floor(sum/10)};carry=Math.floor(sum/10);if(i>0&&carry)carries[i-1]=String(carry)}}
+  return {n,rows,result,answer,carries,details};
+}
+function generate(type,index){
+  const op=type==='add'?'+':type==='sub'?'−':index%2===0?'+':'−';
+  const slot=type==='mix'?Math.floor(index/2):index;
+  if(op==='+'){
+    if(slot%4===0){let a=int(100,999), b=int(10,99);return {op,nums:[a,b]}}
+    if(slot%4===1){return {op,nums:[int(320,899),int(120,799)]}}
+    if(slot%4===2){return {op,nums:[int(100,399),int(10,99),int(10,99)]}}
+    return {op,nums:[int(800,999),int(120,399)]}
+  }
+  if(slot%4===0){let a=int(4,9)*100+int(3,9)*10+int(4,9);let d=digits(a,3).map(Number);let b=int(1,d[0]-1)*100+int(0,d[1])*10+int(1,d[2]);return {op,nums:[a,b]}}
+  if(slot%4===1){let a=int(2,9)*100+int(1,9)*10+int(0,4);let b=int(2,8)*10+int(5,9);return {op,nums:[a,b]}}
+  if(slot%4===2){let a=int(4,9)*100+int(0,4),b=int(1,Math.floor(a/100)-1)*100+int(1,9)*10+int(5,9);return {op,nums:[a,b]}}
+  let a=int(400,999),b=int(120,a-1);return {op,nums:[a,b]};
+}
+function equation(p){return p.nums.join(' '+p.op+' ')}
+function equalDigit(value,expected){return value===expected||(expected===''&&(value===''||value==='0'))}
+function checkPose(m,entered){const errs=[];m.rows.forEach((r,ri)=>r.forEach((v,c)=>{if(!equalDigit(entered[ri][c],v))errs.push([ri,c])}));return errs}
+function grade(p,entered,notes,result){
+  const m=model(p),pose=checkPose(m,entered),wrongResult=m.answer.map((v,i)=>equalDigit(result[i],v)?-1:i).filter(i=>i>=0);
+  const carryErrors=p.op==='+'?m.carries.map((v,i)=>equalDigit(notes[i],v)?-1:i).filter(i=>i>=0):[];
+  return {pose,wrongResult,carryErrors,value:m.result,ok:!pose.length&&!wrongResult.length&&!carryErrors.length};
+}
+let mode='discover',type='mix',index=0,limit=8,problem,mod,notes,rows,results,active=null,phase='pose',col=0,history=[],seen=new Set(),locked=false,firstTry=true,feedback='',tone='',lessonStep=0,detect='';
+const main=$('#main');
+function escape(s){return String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))}
+function changeMode(m){mode=m;lessonStep=0;detect='';document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x.dataset.mode===mode));if(m==='discover')renderLesson();else start()}
+function changeType(t){type=t;document.querySelectorAll('[data-type]').forEach(x=>x.classList.toggle('on',x.dataset.type===type));if(mode==='discover')renderLesson();else start()}
+document.querySelectorAll('[data-mode]').forEach(x=>x.addEventListener('click',()=>changeMode(x.dataset.mode)));
+document.querySelectorAll('[data-type]').forEach(x=>x.addEventListener('click',()=>changeType(x.dataset.type)));
+function start(){index=0;history=[];seen=new Set();limit=mode==='exam'?8:6;newProblem()}
+function newProblem(){
+  do{problem=generate(type,index)}while(seen.has(equation(problem)));seen.add(equation(problem));mod=model(problem);
+  rows=mod.rows.map(()=>Array(mod.n).fill(''));notes=Array(mod.n).fill('');results=Array(mod.n).fill('');active=null;phase='pose';col=mod.n-1;locked=false;firstTry=true;feedback='';tone='';renderExercise();
+}
+function renderLesson(){
+  let sections=[];
+  if(type!=='sub')sections.push('<article class="card"><h2>1. Additionner en colonnes</h2><p>Une colonne pour les unités, une pour les dizaines, une pour les centaines. On part toujours de la droite.</p><div style="text-align:center"><div class="example"><div class="ret">  1 1 </div><div>  2 7 8</div><div class="example-line">+   8 7</div><div class="answer">  3 6 5</div></div></div><p><strong>8 + 7 = 15 unités.</strong> Je pose 5 unités et je reporte 1 dizaine. Puis 7 + 8 + 1 = 16 dizaines : je pose 6 et je reporte 1 centaine.</p><div class="blocks" role="img" aria-label="Dix unités deviennent une dizaine">'+Array(10).fill('<span class="cube"></span>').join('')+'<strong>→</strong><span class="ten"></span></div><p class="subtle">10 unités s’échangent contre 1 dizaine.</p><p><strong>Trois nombres ?</strong> C’est pareil : une colonne peut donner une retenue de 2 !</p></article>');
+  if(type!=='add')sections.push('<article class="card"><h2>'+ (type==='sub'?'1':'2') +'. Soustraire</h2><p>Je garde le premier nombre au-dessus, puis je place le nombre à enlever dessous, en alignant les unités.</p><div style="text-align:center"><div class="example"><div>  5 6 8</div><div class="example-line">−   4 3</div><div class="answer">  5 2 5</div></div></div><p>Je commence par les unités : 8 − 3 = 5. Ensuite 6 − 4 = 2. Enfin 5 − 0 = 5.</p><p>Si le chiffre du haut ne suffit pas, j’applique la technique de ma maîtresse. Je n’inverse pas les chiffres pour faire la différence !</p><p><strong>Je vérifie :</strong> 525 + 43 = 568. L’addition permet de contrôler le résultat.</p></article>');
+  main.innerHTML='<div class="lesson">'+sections.join('')+'</div><article class="card" style="margin-top:14px"><h2>Détective des erreurs</h2><p>Quelque chose ne va pas dans cette addition. Trouve la faute.</p><div style="display:flex;gap:25px;align-items:center;flex-wrap:wrap"><div class="example"><div>  3 5 6</div><div class="example-line">+ 7 2 &nbsp;</div></div><div class="lesson-actions"><button class="secondary" data-detect="position">Les chiffres sont mal alignés</button><button class="secondary" data-detect="sign">Le signe est faux</button></div></div><div id="detect" role="status" style="margin-top:10px"></div></article><button class="primary" id="start" style="margin-top:14px">Commencer l’entraînement →</button>';
+  main.querySelectorAll('[data-detect]').forEach(btn=>btn.onclick=()=>{$('#detect').textContent=btn.dataset.detect==='position'?'Bien vu ! 72 doit être posé avec le 2 sous le 6 et le 7 sous le 5.':'Regarde les unités : le 2 de 72 doit se trouver sous le 6 de 356.';$('#detect').className='status '+(btn.dataset.detect==='position'?'ok':'bad')});
+  $('#start').onclick=()=>changeMode('practice');
+}
+function val(key){let [r,c]=key.split(':');return r==='note'?notes[+c]:r==='res'?results[+c]:rows[+r][+c]}
+function put(key,value){let [r,c]=key.split(':');if(r==='note')notes[+c]=value;else if(r==='res')results[+c]=value;else rows[+r][+c]=value}
+function editable(key){if(locked)return false;if(mode==='exam')return true;let [r,c]=key.split(':');if(phase==='pose')return r!=='note'&&r!=='res';if(phase==='calc'){if(r==='res')return +c===col;if(r==='note')return problem.op==='−'||+c===col-1;return false}return false}
+function input(key,classes,aria){
+  const isEdit=editable(key);
+  return '<input class="digit '+classes+'" data-cell="'+key+'" aria-label="'+escape(aria)+'" inputmode="none" autocomplete="off" spellcheck="false" maxlength="'+(key.startsWith('note:')&&problem.op==='−'?2:1)+'" value="'+escape(val(key))+'" '+(isEdit?'':'disabled')+' readonly>';
+}
+function rank(c){return labels[4-mod.n+c]}
+function board(){
+  let out='<div class="board" style="--n:'+mod.n+'"><span></span>';
+  for(let c=0;c<mod.n;c++)out+='<span class="rank">'+(mode==='exam'?'&nbsp;':LETTERS[4-mod.n+c])+'</span>';
+  out+='<span class="sign"></span>';
+  for(let c=0;c<mod.n;c++)out+=input('note:'+c,'note '+(phase==='calc'&&problem.op==='+'&&c===col-1&&mode==='practice'?'active':''),'Retenue ou note, '+rank(c));
+  rows.forEach((r,i)=>{out+='<span class="sign">'+(i===rows.length-1?problem.op:'')+'</span>';r.forEach((_,c)=>out+=input(i+':'+c,(phase==='calc'&&mode==='practice'&&c===col?'active':''),'Nombre '+(i+1)+', '+rank(c)))});
+  out+='<span></span><div class="divider"></div><span class="sign">=</span>';
+  results.forEach((_,c)=>out+=input('res:'+c,'result '+(phase==='calc'&&c===col&&mode==='practice'?'active':''),'Résultat, '+rank(c)));
+  return out+'</div><p class="legend">'+(problem.op==='+'?'Petites cases : retenues.':'Petites cases : notes selon ta technique (facultatives).')+'</p>';
+}
+function stepText(){
+  if(mode==='exam')return 'Pose le calcul dans la grille, puis calcule. Tu découvriras la correction à la fin.';
+  if(phase==='pose')return 'Recopie les nombres dans la grille. Aligne les unités à droite. Une case pour chaque chiffre.';
+  if(phase==='done')return 'Bravo ! Ton opération est terminée.';
+  const word=rank(col);
+  return problem.op==='+'?'Calcule la colonne des '+word+'. Écris le chiffre du résultat et, si nécessaire, la retenue dans la petite case à gauche.':'Calcule la colonne des '+word+' avec la technique vue en classe. Tu peux noter tes retenues dans les petites cases et vérifier que tu écris le chiffre au bon rang.';
+}
+function renderExercise(){
+  const action=mode==='exam'?'Valider mon opération →':phase==='pose'?'Vérifier la pose':phase==='calc'?'Vérifier la colonne':(index+1===limit?'Voir mon bilan →':'Opération suivante →');
+  main.innerHTML='<div class="work"><section class="card"><div class="problem-line"><span>'+(mode==='exam'?'Évaluation':'Entraînement')+'</span><span>Opération '+(index+1)+' / '+limit+'</span></div><div class="progress" role="progressbar" aria-valuenow="'+index+'" aria-valuemax="'+limit+'"><span style="width:'+(index/limit*100)+'%"></span></div><h2 class="prompt">'+equation(problem)+'</h2>'+board()+'</section><section class="card"><div id="feedback" aria-live="polite" class="status '+tone+'">'+escape(feedback||stepText())+'</div><div id="keypad" class="keypad" aria-label="Clavier numérique">'+[1,2,3,4,5,6,7,8,9,0,'⌫'].map(x=>'<button type="button" class="'+(x==='⌫'?'erase':'')+'" data-key="'+x+'">'+x+'</button>').join('')+'</div><div class="actions"><button id="submit" class="primary">'+action+'</button>'+(mode==='practice'&&phase==='calc'?'<button class="hint-btn" id="hint">Un indice</button>':'')+'</div></section></div>';
+  if(phase==='done')$('#keypad').style.display='none';
+  main.querySelectorAll('[data-cell]').forEach(el=>{el.addEventListener('click',()=>select(el.dataset.cell));el.addEventListener('focus',()=>select(el.dataset.cell))});
+  main.querySelectorAll('[data-key]').forEach(el=>el.addEventListener('click',()=>enter(el.dataset.key)));
+  $('#submit').onclick=submit;if($('#hint'))$('#hint').onclick=hint;
+  if(mode==='practice'&&phase==='pose')select('0:'+(mod.n-String(problem.nums[0]).length));
+  else if(mode==='practice'&&phase==='calc')select('res:'+col);
+}
+function select(key){if(!editable(key))return;active=key;main.querySelectorAll('[data-cell]').forEach(x=>x.classList.toggle('selected',x.dataset.cell===key))}
+function nextKey(key){let [r,c]=key.split(':');c=+c;if(r==='res')return c>0?'res:'+(c-1):null;if(r==='note')return null;if(c<mod.n-1)return r+':'+(c+1);let nr=+r+1;if(nr<rows.length){return nr+':'+(mode==='practice'?mod.n-String(problem.nums[nr]).length:0)}return null}
+function enter(k){if(!active||!editable(active))return;const el=main.querySelector('[data-cell="'+active+'"]');if(!el)return;
+  let v=k==='⌫'?'':k;
+  if(active.startsWith('note:')&&problem.op==='−'&&val(active).length===1&&k!=='⌫')v=val(active)+k;
+  put(active,v);el.value=v;el.classList.remove('error');if(k!=='⌫'&&!active.startsWith('note:')){let next=nextKey(active);if(next&&editable(next))select(next)}
+}
+document.addEventListener('keydown',e=>{if(mode==='discover'||!active)return;if(/^[0-9]$/.test(e.key)){e.preventDefault();enter(e.key)}else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();enter('⌫')}else if(e.key==='Enter'&&document.activeElement?.matches('[data-cell]')){e.preventDefault();submit()}});
+function msg(text,style=''){feedback=text;tone=style;let el=$('#feedback');el.textContent=text;el.className='status '+style}
+function mark(key,kind){const el=main.querySelector('[data-cell="'+key+'"]');if(el)el.classList.add(kind)}
+function hint(){
+  if(problem.op==='+'){const d=mod.details[col];msg('Additionne '+d.ds.join(' + ')+(d.incoming?' + '+d.incoming+' de retenue':'')+'. '+(d.outgoing?'Le total dépasse 9 : écris les unités en bas, reporte les dizaines à gauche.':'Écris le total dans cette colonne.'));}else msg('Regarde le chiffre du haut et celui du bas. Si nécessaire, utilise la retenue apprise en classe, sans inverser les deux chiffres.');firstTry=false;
+}
+function submit(){
+  if(mode==='exam'){
+    if(rows.some(r=>!r.some(x=>x!==''))||!results.some(x=>x!=='')){msg('Remplis les nombres et le résultat avant de valider.','bad');return}
+    const g=grade(problem,rows,notes,results);history.push({p:problem,g,entered:results.join('').replace(/^0+(?=\d)/,'')});advance();return
+  }
+  if(phase==='pose'){
+    let errs=checkPose(mod,rows);
+    if(errs.length){firstTry=false;errs.forEach(([r,c])=>mark(r+':'+c,'error'));msg('Regarde les cases signalées. Les unités doivent être sous les unités, les dizaines sous les dizaines. Vérifie aussi chaque chiffre recopié.','bad');return}
+    phase='calc';feedback='Très bien, les nombres sont à leur place ! Commence à droite.';tone='ok';renderExercise();return
+  }
+  if(phase==='calc'){
+    const want=mod.answer[col], got=results[col];
+    const validResult=equalDigit(got,want);
+    const needsCarry=problem.op==='+'&&col>0;
+    const validCarry=!needsCarry||equalDigit(notes[col-1],mod.carries[col-1]);
+    if(!validResult||!validCarry){firstTry=false;if(!validResult)mark('res:'+col,'error');if(!validCarry)mark('note:'+(col-1),'error');
+      if(!validCarry)msg('Vérifie la retenue : chaque groupe de 10 passe dans la colonne de gauche.','bad');
+      else msg(problem.op==='+'?'Vérifie le calcul de cette colonne, y compris la retenue qui vient de droite.':'Vérifie la soustraction dans cette colonne, sans inverser les chiffres. Pense à la retenue si nécessaire.','bad');return
+    }
+    const first=mod.answer.findIndex(x=>x!=='');
+    if(col>Math.min(first,mod.n-String(Math.max(...problem.nums)).length)){col--;feedback='Correct ! Passe à la colonne des '+rank(col)+'.';tone='ok';renderExercise();return}
+    phase='done';locked=true;const g=grade(problem,rows,notes,results);history.push({p:problem,g,entered:results.join(''),firstTry});feedback='Bravo ! '+equation(problem)+' = '+mod.result+(problem.op==='−'?' · Vérification : '+mod.result+' + '+problem.nums[1]+' = '+problem.nums[0]+'.':'.');tone='ok';renderExercise();return
+  }
+  advance()
+}
+function advance(){index++;if(index>=limit)summary();else newProblem()}
+function summary(){
+  const correct=history.filter(h=>h.g.ok).length,first=history.filter(h=>h.firstTry).length;
+  main.innerHTML='<section class="card"><h2>'+(mode==='exam'?'Résultat de l’évaluation':'Entraînement terminé')+'</h2><p class="score">'+(mode==='exam'?correct:first)+' / '+limit+'</p><p>'+(mode==='exam'?'Opérations entièrement réussies. Les retenues des additions font partie de la vérification.':'Opérations réussies sans correction ni indice. Le but est de progresser à ton rythme !')+'</p>'+history.map(h=>'<div class="summary-row '+(h.g.ok?'ok':'bad')+'"><strong>'+escape(equation(h.p))+' = '+h.g.value+'</strong><div class="result-detail">'+(h.g.pose.length?'Revoir la pose des chiffres. ':'')+(h.g.carryErrors.length?'Revoir les retenues. ':'')+(h.g.wrongResult.length?'Revoir le calcul ('+escape(h.entered||'vide')+' était écrit).':'')+(h.g.ok?(mode==='practice'&&!h.firstTry?'Réussi après correction.':'Réussi !'):'')+'</div></div>').join('')+'<button class="primary" id="again" style="margin-top:17px">Nouvelle série →</button></section>';
+  $('#again').onclick=start;
+}
+window.CalculPose={model,generate,grade,checkPose,digits};
+renderLesson();
+</script>
+</body>
+</html>
