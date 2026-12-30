@@ -594,11 +594,23 @@ function formula(q,v){
  return q.type==='left'?blank+' × '+q.b+' = '+q.a*q.b:q.type==='right'?q.a+' × '+blank+' = '+q.a*q.b:q.a+' × '+q.b+' = '+blank;
 }
 function keypad(){return '<div class="keypad" aria-label="Clavier numérique">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button data-digit="'+n+'">'+n+'</button>').join('')+'<button class="erase" data-action="erase" aria-label="Effacer le dernier chiffre">⌫</button><button data-digit="0">0</button><button id="submitAnswer" class="primary" data-action="answer" '+(!session.value?'disabled':'')+'>Valider</button></div>'}
+function reviewButton(s){
+ return s.kind==='train'&&s.answers.length?'<button class="review-open" data-action="review">Revoir</button>':'';
+}
+function review(){
+ if(session?.kind!=='train'||!session.answers.length)return;
+ interruptTiming();
+ const entries=session.answers.map(({q,entered,correct,assisted})=>({
+   question:promptText(q),answer:fmt(q.a,q.b),
+   notes:[entered===null?'Calcul passé.':(correct?'Bonne réponse':'Ta réponse')+' · '+entered+(assisted?' avec un indice.':'.'),strategy(q.a,q.b)]
+ }));
+ window.showCorrections(entries,screen==='summary'?'Retour au bilan':'Reprendre mon calcul');
+}
 function renderQuestion(){
  const s=session;if(!s||!s.q)return;const train=s.kind==='train',challenge=s.kind==='challenge';
  const progress=challenge?'Défi · <span id="remaining">'+Math.max(0,Math.ceil((60000-(Date.now()-s.started))/1000))+' s</span> · '+s.answers.length+' réponses':(s.index+1)+' / '+s.queue.length+' calculs';
- let inner='<section class="card practice"><div class="session-top"><strong>'+progress+'</strong><button data-action="finish" class="quiet">Terminer</button></div>';
- if(!challenge)inner+='<div class="progress" role="progressbar" aria-valuenow="'+s.index+'" aria-valuemax="'+s.queue.length+'" aria-label="Calculs terminés"><div style="width:'+100*s.index/s.queue.length+'%"></div></div>';
+ let inner='<section class="card practice"><div class="session-top"><strong>'+progress+'</strong>'+reviewButton(s)+'<button data-action="finish" class="quiet">Terminer</button></div>';
+ if(!challenge)inner+='<div class="progress" role="progressbar" aria-valuenow="'+s.answers.length+'" aria-valuemax="'+s.queue.length+'" aria-label="Calculs terminés"><div style="width:'+100*s.answers.length/s.queue.length+'%"></div></div>';
  if(s.phase==='feedback'){
   const f=s.feedback;inner+='<div class="formula">'+fmt(s.q.a,s.q.b)+'</div><div class="feedback '+(f.success?'':'wrong')+'" role="status"><strong>'+(f.success?'Bravo !':'Retenons ensemble')+'</strong><p>'+(f.success?'C’est le bon résultat.':'La bonne égalité est '+fmt(s.q.a,s.q.b)+'.')+'</p>'+(!f.success?'<p>'+escape(strategy(s.q.a,s.q.b))+'</p>':'')+'</div><button class="primary wide" data-action="next">Calcul suivant →</button>';
  }else{
@@ -635,7 +647,7 @@ function summary(){
  const errors=s.answers.filter(a=>!a.autonomous);
  const title=s.kind==='challenge'?'Fin du défi !':'Séance terminée !';
  const rows=errors.map(a=>'<div class="correction"><b>'+fmt(a.q.a,a.q.b)+'</b><span class="'+(a.correct?'':'wrongText')+'">'+(a.entered===null?'Calcul passé':a.assisted&&a.correct?'Réussi avec indice':(a.q.type==='product'?'Ta réponse : ':'Nombre manquant saisi : ')+a.entered)+'</span></div>').join('');
- $('content').innerHTML='<section class="card summary"><h2>'+title+'</h2><p style="text-align:center">'+(total?'Voici tous tes essais, même quand tu as refait un calcul.':'Tu peux recommencer quand tu veux.')+'</p><div class="overview"><div class="stat"><strong>'+correct+'/'+total+'</strong><span>Réussis sans aide</span></div><div class="stat"><strong>'+(errors.length)+'</strong><span>À revoir</span></div><div class="stat"><strong>'+(mid===null?'—':(mid/1000).toFixed(1)+' s')+'</strong><span>Délai médian (saisie incluse)</span></div></div>'+(assisted?'<p>'+assisted+' calcul'+(assisted>1?'s':'')+' réussi'+(assisted>1?'s':'')+' avec un indice.</p>':'')+(s.expired?'<p class="muted">Les calculs non terminés à la fin de la minute n’ont pas été comptés.</p>':'')+(total&&s.kind==='train'?diagnosticHTML(s):'')+(errors.length?'<h3>Les calculs à revoir</h3><div class="corrections">'+rows+'</div>':total?'<p class="correct">Tous les résultats ont été retrouvés sans aide. Beau travail !</p>':'')+'<div class="row" style="margin-top:18px"><button class="primary" data-action="restart">Nouvelle séance</button><button data-action="goTrain">S’entraîner</button><button data-action="home">Découvrir</button></div></section>';
+ $('content').innerHTML='<section class="card summary"><h2>'+title+'</h2><p style="text-align:center">'+(total?'Voici tous tes essais, même quand tu as refait un calcul.':'Tu peux recommencer quand tu veux.')+'</p><div class="overview"><div class="stat"><strong>'+correct+'/'+total+'</strong><span>Réussis sans aide</span></div><div class="stat"><strong>'+(errors.length)+'</strong><span>À revoir</span></div><div class="stat"><strong>'+(mid===null?'—':(mid/1000).toFixed(1)+' s')+'</strong><span>Délai médian (saisie incluse)</span></div></div>'+(assisted?'<p>'+assisted+' calcul'+(assisted>1?'s':'')+' réussi'+(assisted>1?'s':'')+' avec un indice.</p>':'')+(s.expired?'<p class="muted">Les calculs non terminés à la fin de la minute n’ont pas été comptés.</p>':'')+reviewButton(s)+(total&&s.kind==='train'?diagnosticHTML(s):'')+(errors.length?'<h3>Les calculs à revoir</h3><div class="corrections">'+rows+'</div>':total?'<p class="correct">Tous les résultats ont été retrouvés sans aide. Beau travail !</p>':'')+'<div class="row" style="margin-top:18px"><button class="primary" data-action="restart">Nouvelle séance</button><button data-action="goTrain">S’entraîner</button><button data-action="home">Découvrir</button></div></section>';
 }
 function diagnosticHTML(s){
  const diagnostic=Tables.diagnose(s.answers,s.tables),rows=diagnostic.tables.filter(r=>r.total>0);
@@ -650,7 +662,7 @@ function diagnosticHTML(s){
 }
 function selectTables(next){state.tables=Tables.normalize({version:1,tables:next}).tables;if(!state.tables.includes(shownTable)){shownTable=state.tables[0];per=shownTable} save();render()}
 function action(a,b){
- if(a==='focus')selectTables([3,5]);else if(a==='all')selectTables(mode==='discover'?Tables.range:Tables.practiceRange);
+ if(a==='review')review();else if(a==='focus')selectTables([3,5]);else if(a==='all')selectTables(mode==='discover'?Tables.range:Tables.practiceRange);
  else if(a==='swap'){[groups,per]=[per,groups];discover()}
  else if(a==='problem'){const raw=$('problemAnswer').value.trim();const n=Number(raw);$('problemFeedback').textContent=!raw?'Écris un nombre.':n===groups*per?'Bravo ! Il y a '+n+' billes.':'Regarde les groupes et compte à nouveau.'}
  else if(a==='goTrain'){mode='train';screen='setup';render()}
@@ -677,7 +689,7 @@ function rememberTap(e){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  if(repeatedTap(e))return;
- if(screen==='session'&&['answer','skip','next'].includes(b.dataset.action))rememberTap(e);
+ if(screen==='session'&&['answer','skip','next','review'].includes(b.dataset.action))rememberTap(e);
  if(b.dataset.mode){mode=b.dataset.mode;screen='setup';render();return}
  if(b.dataset.table!==undefined){const t=Number(b.dataset.table),arr=state.tables.includes(t)?state.tables.filter(x=>x!==t):[...state.tables,t];if(arr.length){
   selectTables(arr);
@@ -700,7 +712,7 @@ document.addEventListener('revision:leave',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)interruptTiming()});
 document.addEventListener('change',e=>{if(e.target.id==='length')length=Number(e.target.value);if(e.target.id==='format')format=e.target.value});
 document.addEventListener('keydown',e=>{
- if(e.target.matches('input,select,textarea')||screen!=='session'||e.altKey||e.ctrlKey||e.metaKey)return;
+ if($('review-dialog')?.open||e.target.matches('input,select,textarea')||screen!=='session'||e.altKey||e.ctrlKey||e.metaKey)return;
  if(/^\d$/.test(e.key)){e.preventDefault();digit(e.key)}
  else if(e.key==='Backspace'){e.preventDefault();action('erase')}
  else if(e.key==='Enter'&&!e.target.matches('button')){e.preventDefault();session.phase==='feedback'?next():submit()}
@@ -708,5 +720,69 @@ document.addEventListener('keydown',e=>{
 render();
 })();
 </script>
-<footer style="text-align:center;padding:12px;color:#50586a;font:500 14px/1.5 system-ui,sans-serif" data-version="2.1.0">Version 2.1.0</footer></body>
+<style>
+.review-open{font:inherit;font-weight:650;font-size:15px;min-height:44px;padding:5px 12px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink)}
+#review-dialog{color:var(--ink);background:white;max-width:min(460px,94vw);width:100%;max-height:90vh;overflow:auto;overscroll-behavior:contain;border:0;border-radius:20px;padding:clamp(16px,4vw,26px);box-shadow:0 12px 50px #192c4c33}
+#review-dialog::backdrop{background:rgba(21,32,55,.52)}
+#review-dialog h2{margin:0 0 12px;font-size:23px}
+#review-dialog p{margin:10px 0;line-height:1.45}
+#review-dialog .review-answer{font-size:clamp(22px,6vw,29px);font-weight:750;margin:12px 0;border-radius:12px;padding:12px 8px;text-align:center;background:var(--pale);font-variant-numeric:tabular-nums}
+#review-dialog .review-nav:not([hidden]){display:flex;gap:8px;margin:18px 0 10px}
+#review-dialog button{min-height:48px;flex:1;padding:8px 6px;font-size:16px;line-height:1.2}
+#review-dialog button:disabled{opacity:.55}
+#review-resume{width:100%}
+</style>
+<dialog id="review-dialog" aria-labelledby="review-heading">
+  <h2 id="review-heading">Mes corrections</h2>
+  <div id="review-item" aria-live="polite" aria-atomic="true"></div>
+  <div class="review-nav">
+    <button class="secondary" type="button" id="review-back">← Précédent</button>
+    <button class="secondary" type="button" id="review-next">Suivant →</button>
+  </div>
+  <button class="primary" type="button" autofocus id="review-resume"></button>
+</dialog>
+<script>
+/* La fiche garde son DOM, son ordre de questions et sa saisie pendant la relecture. */
+window.showCorrections=function(entries,resumeLabel){
+  const dialog=document.getElementById('review-dialog');
+  if(!entries.length||dialog.open)return;
+  const item=dialog.querySelector('#review-item');
+  const prev=dialog.querySelector('#review-back');
+  const next=dialog.querySelector('#review-next');
+  const resume=dialog.querySelector('#review-resume');
+  let index=entries.length-1;
+  function paint(){
+    const data=entries[index];
+    const count=document.createElement('strong');
+    count.textContent='Correction '+(index+1)+' sur '+entries.length;
+    item.replaceChildren(count);
+    for(const text of [data.question,data.answer,...data.notes]){
+      if(!text)continue;
+      const line=document.createElement('p');
+      line.textContent=text;
+      if(text===data.answer)line.className='review-answer';
+      item.append(line);
+      if(text===data.answer&&data.diagram)item.append(data.diagram());
+    }
+    prev.disabled=index===0;
+    next.disabled=index===entries.length-1;
+    prev.parentElement.hidden=entries.length===1;
+    if(document.activeElement===prev&&prev.disabled)next.focus();
+    if(document.activeElement===next&&next.disabled)prev.focus();
+    dialog.scrollTop=0;
+  }
+  prev.onclick=()=>{if(index>0){index--;paint()}};
+  next.onclick=()=>{if(index+1<entries.length){index++;paint()}};
+  resume.textContent=resumeLabel;
+  resume.onclick=()=>dialog.close();
+  dialog.onclose=()=>{
+    item.replaceChildren();
+    prev.onclick=next.onclick=resume.onclick=null;
+  };
+  paint();
+  dialog.showModal();
+};
+</script>
+
+<footer style="text-align:center;padding:12px;color:#50586a;font:500 14px/1.5 system-ui,sans-serif" data-version="2.2.0">Version 2.2.0</footer></body>
 </html>
